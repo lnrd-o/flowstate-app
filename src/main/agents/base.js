@@ -73,6 +73,7 @@ export class AgentAdapter {
     let finished = false;
     const stderrLines = [];
     let lingerTimer = null;
+    const asks = new Map(); // question id -> what answerPayload() needs, while the CLI waits for the user
 
     const opts = childSpawnOptions();
     // PWD must match cwd: some CLIs (opencode) take their working folder from $PWD, which otherwise is FlowState's own folder.
@@ -82,7 +83,16 @@ export class AgentAdapter {
     const child = spawn(command, args, { cwd: project.path, ...opts, stdio: ['pipe', 'pipe', 'pipe'] });
     child.stdin?.on?.('error', () => {});
 
+    const write = (line) => { try { child.stdin.write(line); return true; } catch { return false; } };
     const handle = (obj) => {
+      const c = this.control?.(obj);
+      if (c) {
+        if (c.ask) asks.set(c.ask.id, c.ask);
+        if (c.cancel) for (const [id, a] of asks) if (a.requestId === c.cancel) { asks.delete(id); emit({ type: 'question-answered', id, answers: [] }); }
+        for (const ev of c.events) emit(ev);
+        if (c.reply) write(c.reply);
+        return;
+      }
       for (const raw of this.normalize(obj)) {
         const ev = this.augment(raw);
         if (ev.type === 'session' && ev.sessionId && onSession) onSession(ev.sessionId);
@@ -137,6 +147,15 @@ export class AgentAdapter {
       child.on('close', (code) => finish(code));
     });
 
-    return { child, done, stop() { stopped = true; kill(child); } };
+    /** Answer a question the CLI is waiting on. -> false when it is not waiting (any more): the caller sends the answer as a message. */
+    const answer = (id, answers) => {
+      const a = asks.get(id);
+      if (!a || finished || resultSeen || stopped) return false;
+      asks.delete(id);
+      if (!write(this.answerPayload(a, answers))) return false;
+      emit({ type: 'question-answered', id, answers });
+      return true;
+    };
+    return { child, done, answer, stop() { stopped = true; kill(child); } };
   }
 }

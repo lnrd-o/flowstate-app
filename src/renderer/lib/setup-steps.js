@@ -3,7 +3,8 @@
 /** Language first, then everything else, all in the chosen language. */
 export const SETUP_STEPS = Object.freeze(['language', 'welcome', 'mode', 'look', 'helpers', 'tools', 'extras', 'storage', 'done']);
 
-export const THEMES = Object.freeze(['dark', 'light', 'gold']);
+import { THEMES } from '../../shared/themes.js';
+export { THEMES };
 export const LANGS = Object.freeze(['en', 'es']);
 
 /** Tools the setup checks, with the i18n key of the plain-words reason shown next to each. */

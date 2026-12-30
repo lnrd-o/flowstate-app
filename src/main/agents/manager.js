@@ -3,6 +3,7 @@ import { ClaudeAdapter } from './claude.js';
 import { AgyAdapter } from './agy.js';
 import { OpencodeAdapter } from './opencode.js';
 import { routeOf } from './routes.js';
+import { modelFitsAgent } from './model-spec.js';
 import { createChangeTracker } from '../changes.js';
 import { sanitizeAllow, sanitizeUnprotect } from '../permissions.js';
 import { loadAttachmentImages } from '../svc/attachments.js';
@@ -30,7 +31,8 @@ export function createAgentManager({ projects, resolveLauncher, emit, git, spawn
     /** agent/mode: optional per-turn override (methodology runner); the stored project is never changed by it. */
     /** unprotect: optional per-turn [{tool, value}] of PROTECTED actions the user approved once (drops only their deny rules; never persisted). */
     /** allow: optional per-turn narrow permission rules [{tool, pattern}] (claude only; validated in permissions.js, never persisted). */
-    async send({ projectId, text, agent, mode, allow, unprotect, images }) {
+    /** interactive: a person is at the chat, so the agent may ask questions and wait for the answer (never set for unattended turns). */
+    async send({ projectId, text, agent, mode, allow, unprotect, images, interactive }) {
       const base = projects.get(projectId);
       if (!base) throw new Error('Unknown project');
       const project = { ...base };
@@ -39,6 +41,7 @@ export function createAgentManager({ projects, resolveLauncher, emit, git, spawn
       const switched = agent !== undefined && agent !== base.agent;
       if (agent !== undefined) project.agent = agent;
       if (mode !== undefined) project.mode = mode;
+      project.interactive = interactive === true;
       if (switched) { project.sessionId = null; project.model = null; project.effort = null; } // a session / model belongs to one agent
       if (typeof text !== 'string' || !text.trim()) throw new TypeError('text must be a non-empty string');
       // A follow-up sent while the previous turn's auto-commit is still running waits for it (instead of being rejected).
@@ -62,6 +65,7 @@ export function createAgentManager({ projects, resolveLauncher, emit, git, spawn
       if (running.has(projectId)) throw new Error('Agent already running for this project');
       const adapter = ad[project.agent];
       if (!adapter) throw new Error(`Unknown agent: ${project.agent}`);
+      if (project.model && !modelFitsAgent(project.model, project.agent)) project.model = null; // left over from another agent
       if (!project.model && defaultModel && project.agent === 'opencode') { try { const dm = await defaultModel(project.agent); if (dm) project.model = dm; } catch { /* opencode's own default */ } }
       // Resume ids are not portable between routes: a session started on another route is dropped (fresh session + visible note).
       const route = routeOf(project);
@@ -139,6 +143,9 @@ ${note}`; } catch { /* best effort */ } }
       for (const [projectId, c] of commitStart) if (!running.has(projectId)) out.push({ projectId, agent: c.agent, state: 'committing', startedAt: c.startedAt });
       return out;
     },
+
+    /** Answer the question a running turn is waiting on ([] = skip). -> true when it was delivered to the agent. */
+    answer(projectId, id, answers) { return !!running.get(projectId)?.answer?.(id, answers); },
 
     stop(projectId) {
       running.get(projectId)?.stop();

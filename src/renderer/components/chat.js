@@ -8,6 +8,8 @@ import { blockedItems, stripRetryNote } from '../lib/approvals.js';
 import { buildToolCard } from './tool-card.js';
 import { buildThinkingRow, buildSummaryCard, createLiveStatus } from './activity-rows.js';
 import { buildApprovalCard } from './approval-card.js';
+import { pendingQuestion } from '../lib/events.js';
+import { buildQuestionCard } from './question-card.js';
 import { buildPlainSteps, buildPlainSummary } from './plain-view.js';
 import { agentIcon } from './agent-icon.js';
 import { buildLimitCard } from './limit-card.js';
@@ -172,6 +174,7 @@ export function mountChat(root, { store, api, actions, thumbs }) {
     if (m.role === 'thinking') return buildThinkingRow();
     if (m.role === 'summary') return cardCtx.dev ? buildSummaryCard() : buildPlainSummary();
     if (m.role === 'approval') return buildApprovalCard();
+    if (m.role === 'question') return buildQuestionCard({ onAnswer: (msg, answers) => actions.answerQuestion(msg, answers) });
     if (m.role === 'limit') return buildLimitCard({ store, actions });
     if (m.role === 'permission') return { el: h('div', { class: 'msg-hidden', hidden: true }), update() {} };
     if (m.role === 'error') {
@@ -188,7 +191,7 @@ export function mountChat(root, { store, api, actions, thumbs }) {
       };
     }
     const el = h('div', { class: 'msg msg--system' });
-    return { el, update: (x) => { el.textContent = x.key ? t(x.key) : x.text || ''; } };
+    return { el, update: (x) => { el.textContent = x.key ? t(x.key, x.vars) : x.text || ''; } };
   }
 
   function renderEmpty(project) {
@@ -255,7 +258,8 @@ export function mountChat(root, { store, api, actions, thumbs }) {
     for (const [id, e] of entries) if (!keep.has(id)) { e.el.remove(); entries.delete(id); }
 
     const running = !!(chat && chat.running);
-    if (running) {
+    const asked = pendingQuestion(chat);
+    if (running && !(asked && asked.live)) { // while it waits for the user's answer, the question card says so
       if (!live) live = createLiveStatus();
       live.update(livePhase(chat, projectRoot), projectRoot, { agent: cardCtx.agent, simple: !dev });
       order.push(live.el);

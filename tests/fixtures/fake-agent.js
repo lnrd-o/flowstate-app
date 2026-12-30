@@ -1,6 +1,6 @@
 // Fake claude/agy CLI emitting canned stream-json. Usage: node fake-agent.js --style claude|agy [other flags ignored]
 // Env: FAKE_DELAY (ms between lines), FAKE_FAIL=1 (stderr + exit 2, no result), FAKE_PERMISSION_MODE (agy init), FAKE_DUMP_ARGS=1,
-// FAKE_EDIT=1 (really writes/modifies <cwd>/fake-edit.txt between an Edit/Write tool-use and its tool-result; FAKE_EDIT_PATH overrides the path).
+// FAKE_ASK=1 (claude: asks a question over stdio, waits, then echoes the reply), FAKE_EDIT=1 (really writes/modifies <cwd>/fake-edit.txt between an Edit/Write tool-use and its tool-result; FAKE_EDIT_PATH overrides the path).
 const argv = process.argv.slice(2);
 const styleArg = argv[argv.indexOf('--style') + 1];
 const style = styleArg === 'agy' ? 'agy' : styleArg === 'opencode' ? 'opencode' : 'claude';
@@ -76,6 +76,23 @@ const base = style === 'opencode' ? [
   { event: 'step_update', step_update: { conversation_id: 'fake-conv-1', step_index: 1, step_type: 'tool', state: 'DONE', tool_name: 'run_command', tool_info: { output: 'file.txt' } } },
   { event: 'result', result: { status: 'SUCCESS', response: 'done', duration_seconds: 0.005 } },
 ];
+
+if (process.env.FAKE_ASK === '1') {
+  out(base[0]);
+  const questions = [{ question: 'Which colour?', header: 'Colour', multiSelect: false, options: [{ label: 'Red', description: 'warm' }, { label: 'Blue', description: 'cold' }] }];
+  out({ type: 'control_request', request_id: 'r1', request: { subtype: 'can_use_tool', tool_name: 'Write', input: { file_path: 'x.txt' }, tool_use_id: 'w1' } });
+  out({ type: 'control_request', request_id: 'r2', request: { subtype: 'can_use_tool', tool_name: 'AskUserQuestion', input: { questions }, tool_use_id: 'q1' } });
+  const replies = [];
+  let buf = '';
+  await new Promise((resolve) => process.stdin.on('data', (c) => {
+    buf += c;
+    for (let i = buf.indexOf('\n'); i >= 0; i = buf.indexOf('\n')) { replies.push(JSON.parse(buf.slice(0, i)).response); buf = buf.slice(i + 1); }
+    if (replies.length >= 2) resolve();
+  }));
+  out({ type: 'assistant', message: { content: [{ type: 'text', text: JSON.stringify(replies) }] } });
+  out(base[base.length - 1]);
+  process.exit(0);
+}
 
 const lines = process.env.FAKE_NO_RESULT === '1' ? [...base.slice(0, -1)] : [...base.slice(0, -1), ...editLines, base[base.length - 1]]; // FAKE_NO_RESULT=1: exits 0 without any result
 for (const l of lines) {

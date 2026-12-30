@@ -35,6 +35,11 @@ export function canDisableSource(settings, id) {
   return !isSourceEnabled(settings, id) || enabledSources(settings).some((s) => s !== id);
 }
 
+/** Agents offered in the UI: opencode only when it is installed (or already this project's agent). */
+export function visibleAgents(project, health) {
+  return CLI_AGENTS.filter((a) => a !== 'opencode' || !!(health && health.opencode && health.opencode.found) || !!(project && project.agent === 'opencode'));
+}
+
 /** CLI agents selectable in the UI. DeepSeek is served by the claude CLI, so it keeps `claude` selectable. */
 export function enabledAgents(settings) {
   return CLI_AGENTS.filter((a) => (a === 'claude' ? isSourceEnabled(settings, 'claude') || isSourceEnabled(settings, 'deepseek') : isSourceEnabled(settings, a)));

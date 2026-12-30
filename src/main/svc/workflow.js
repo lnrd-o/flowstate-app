@@ -88,6 +88,7 @@ export function create({ projects, getWindow = () => null, push = () => {}, elec
         done: es ? ['Listo', 'FlowState terminó en %s.'] : ['Done', 'FlowState finished in %s.'],
         failed: es ? ['Algo falló', 'El turno en %s terminó con un error.'] : ['Something went wrong', 'The turn in %s ended with an error.'],
         approval: es ? ['Necesita tu aprobación', '%s espera que permitas una acción.'] : ['Needs your approval', '%s is waiting for you to allow an action.'],
+        question: es ? ['Tiene una pregunta', '%s espera tu respuesta.'] : ['Has a question', '%s is waiting for your answer.'],
         scheduled: es ? ['Tarea programada', '%s'] : ['Scheduled task', '%s'],
       }[key];
       if (!T) return;
@@ -113,6 +114,7 @@ export function create({ projects, getWindow = () => null, push = () => {}, elec
       if (!ev) return;
       if (ev.type === 'result') notify(projectId, ev.ok === false && !ev.stopped ? 'failed' : 'done');
       else if (ev.type === 'error' && ev.kind !== 'parse') notify(projectId, 'failed');
+      else if (ev.type === 'question' && ev.live) notify(projectId, 'question');
       else if (ev.type === 'permission-denied') notify(projectId, 'approval');
     },
 

@@ -57,7 +57,7 @@ test('native template: translated labels, roles, accelerators, checked radios, r
   const view = tpl[2].submenu;
   assert.equal(view.find((x) => x.label === 'Modo desarrollador').checked, true);
   const theme = view.find((x) => x.label === 'Tema').submenu;
-  assert.deepEqual(theme.map((x) => [x.label, x.checked, x.type]), [['Oscuro', false, 'radio'], ['Claro', true, 'radio'], ['Dorado', false, 'radio']]);
+  assert.deepEqual(theme.map((x) => [x.label, x.checked, x.type]), ['Oscuro', 'Claro', 'Grafito', 'Dorado', 'Oceano', 'Bosque', 'Carmesi', 'Tokyo Night', 'Mocha', 'Nord'].map((l) => [l, l === 'Claro', 'radio']));
   const empty = buildTemplate(buildModel({ projects: [], settings: {} }), { lang: 'en', platform: 'win32' })[0].submenu.find((x) => x.label === 'Open recent');
   assert.deepEqual(empty.submenu, [{ label: 'No recent projects', enabled: false }]);
   const mac = buildTemplate(m, { lang: 'en', platform: 'darwin' });

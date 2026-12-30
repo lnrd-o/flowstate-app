@@ -96,6 +96,14 @@ export function createProjects({ dir, fsx = fs, uuid = () => crypto.randomUUID()
       const clean = {};
       for (const k of PATCHABLE) if (k in patch) clean[k] = patch[k];
       check(clean);
+      // Another agent: a session and a model belong to one agent. Start fresh (the conversation notes carry the context over) and
+      // bring back the model last used with that agent. Explicit values in the patch (conversation switch) win.
+      const cur = list[i];
+      if (clean.agent && clean.agent !== cur.agent) {
+        clean.agentModels = { ...(cur.agentModels ?? {}), [cur.agent]: cur.model ?? null };
+        if (!('model' in clean)) clean.model = clean.agentModels[clean.agent] ?? null;
+        if (!('sessionId' in clean)) { clean.sessionId = null; clean.sessionRoute = null; }
+      }
       list[i] = { ...list[i], ...clean };
       save();
       fire('update', list[i]);

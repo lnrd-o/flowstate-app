@@ -11,6 +11,8 @@ import { agentIcon } from './agent-icon.js';
 import { SOURCES, isSourceEnabled, canDisableSource, normalizeAgentsEnabled } from '../../shared/sources.js';
 import { toast } from './modal.js';
 
+import { THEMES, themeKey } from '../../shared/themes.js';
+
 export const CODE_THEMES = ['vs-dark', 'github-dark', 'github-light', 'dracula', 'one-dark', 'solarized-dark', 'monokai', 'gold-dark'];
 
 const SAMPLE = [
@@ -117,7 +119,7 @@ export function openSettingsDialog({ store, actions, onWalkthrough }) {
     lang.addEventListener('change', () => actions.updateSettings(lang.value === 'auto' ? { languageAuto: true } : { language: lang.value, languageAuto: false }));
 
     const theme = h('select', { class: 'select', id: 'set-theme' },
-      h('option', { value: 'dark', text: t('settings.themeDark') }), h('option', { value: 'light', text: t('settings.themeLight') }), h('option', { value: 'gold', text: t('settings.themeGold') }));
+      ...THEMES.map((id) => h('option', { value: id, text: t('settings.' + themeKey(id)) })));
     theme.value = s.theme;
     theme.addEventListener('change', () => {
       // Pair the matching code palette: Dark Gold <-> gold-dark (only swaps the untouched defaults).

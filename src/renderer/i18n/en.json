@@ -169,6 +169,13 @@
     "themeDark": "Dark",
     "themeLight": "Light",
     "themeGold": "Dark Gold",
+    "themeGraphite": "Graphite",
+    "themeOcean": "Ocean",
+    "themeForest": "Forest",
+    "themeCrimson": "Crimson",
+    "themeTokyo": "Tokyo Night",
+    "themeMocha": "Mocha",
+    "themeNord": "Nord",
     "codeTheme": "Code theme",
     "claudePath": "Claude CLI path",
     "agyPath": "Antigravity CLI path",
@@ -642,6 +649,15 @@
     "themeDark": "Dark",
     "themeLight": "Light",
     "themeGold": "Dark Gold",
+    "themeGraphite": "Graphite",
+    "themeOcean": "Ocean",
+    "themeForest": "Forest",
+    "themeCrimson": "Crimson",
+    "themeTokyo": "Tokyo Night",
+    "themeMocha": "Mocha",
+    "themeNord": "Nord",
+    "palette": "Command palette...",
+    "switchModel": "Switch model...",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "zoomReset": "Actual size",
@@ -1136,6 +1152,47 @@
       "blockedFile": "Waiting for your OK to change {file}"
     }
   },
+  "question": {
+    "title": "{agent} has a question",
+    "titleDone": "{agent} asked",
+    "send": "Send answer",
+    "skip": "Skip",
+    "other": "Your own answer",
+    "otherHint": "Or type your own answer",
+    "typeHint": "Type your answer",
+    "multi": "You can choose more than one",
+    "waiting": "{agent} is waiting for your answer",
+    "later": "Your answer is sent as the next message",
+    "skipped": "Skipped",
+    "answeredBelow": "Answered in your next message",
+    "bar": "{agent} is waiting for your answer",
+    "go": "Answer"
+  },
+  "palette": {
+    "hint": "Type a command, project or conversation",
+    "none": "Nothing matches",
+    "useAgent": "Use {agent}",
+    "mode": "Permission mode: {mode}",
+    "group": {
+      "agent": "Agent",
+      "mode": "Mode",
+      "chat": "Conversation",
+      "command": "Command",
+      "theme": "Theme",
+      "project": "Project"
+    }
+  },
+  "statusbar": {
+    "label": "Status bar",
+    "git": "Open versions",
+    "changes": "{n} changes",
+    "clean": "no changes",
+    "idle": "Ready",
+    "running": "Working",
+    "question": "Waiting for your answer",
+    "queued": "{n} queued",
+    "palette": "Commands"
+  },
   "approval": {
     "title": "Needs your OK",
     "titleMany": "Needs your OK",
@@ -1236,6 +1293,13 @@
     }
   },
   "model": {
+    "recent": "Recent",
+    "search": "Search models of any agent",
+    "noMatch": "No model matches \"{query}\"",
+    "signInNeeded": "sign in needed",
+    "handoff": "Choosing a model of another agent starts a new session with it. It reads the notes of this conversation, so the work continues.",
+    "switchedAgent": "Now using {agent} - {model}. It reads the notes of this conversation before answering.",
+    "switchedModel": "Now using {model}.",
     "label": "Model",
     "group": {
       "claude": "Claude",

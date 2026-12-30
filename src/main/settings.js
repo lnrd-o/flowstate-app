@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isTheme } from '../shared/themes.js';
 import { defaultAgentsEnabled, isAgentsEnabled, normalizeAgentsEnabled, hasEnabledSource } from '../shared/sources.js';
 
 export function defaultSettings(locale = 'en') {
@@ -38,7 +39,13 @@ export function writeJsonAtomic(file, data, fsx = fs) {
   fsx.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
   fsx.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
-  fsx.renameSync(tmp, file);
+  // On Windows an antivirus or indexer can hold the file for a moment: try again briefly instead of losing the change.
+  for (let i = 0; ; i++) {
+    try { fsx.renameSync(tmp, file); return; } catch (e) {
+      if (i >= 5 || !['EPERM', 'EACCES', 'EBUSY'].includes(e?.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20 * (i + 1));
+    }
+  }
 }
 
 export function readJson(file, fallback, fsx = fs) {
@@ -48,7 +55,7 @@ export function readJson(file, fallback, fsx = fs) {
 const TYPES = {
   language: (v) => v === 'en' || v === 'es',
   languageAuto: (v) => typeof v === 'boolean',
-  theme: (v) => v === 'dark' || v === 'light' || v === 'gold',
+  theme: isTheme,
   codeTheme: (v) => typeof v === 'string' && v.length > 0 && v.length < 64,
   claudePath: (v) => v === null || (typeof v === 'string' && path.isAbsolute(v)),
   agyPath: (v) => v === null || (typeof v === 'string' && path.isAbsolute(v)),

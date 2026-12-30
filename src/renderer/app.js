@@ -2,7 +2,13 @@
 import { getApi, isMockApi } from './lib/api.js';
 import { setLanguage, detectLanguage, onChange, t } from './lib/i18n.js';
 import { createStore, createInitialState, activeProject, isDev } from './lib/store.js';
-import { reduceEvent, addUserMessage, failTurn, resolvePermission, addSystemNote, createChatState } from './lib/events.js';
+import { reduceEvent, addUserMessage, failTurn, resolvePermission, addSystemNote, createChatState, answerQuestion, answersText } from './lib/events.js';
+import { pushRecent } from './lib/quick-match.js';
+import { currentModelLabel } from './lib/models.js';
+import { modelNeedsAccept } from './lib/policy.js';
+import { openPalette } from './components/palette.js';
+import { mountStatusbar } from './components/statusbar.js';
+import { isTheme } from '../shared/themes.js';
 import { RETRY_NOTE, stripRetryNote } from './lib/approvals.js';
 import { replayHistory, dedupeLive } from './lib/history.js';
 import { installJobs, dashboardJobs, WINGET_IDS } from './lib/install-state.js';
@@ -44,7 +50,7 @@ const persist = createUiPersist({ api, store });
 
 function applyAppearance(settings) {
   const root = document.documentElement;
-  root.dataset.theme = ['light', 'gold'].includes(settings.theme) ? settings.theme : 'dark';
+  root.dataset.theme = isTheme(settings.theme) ? settings.theme : 'dark';
   // The default dark code palettes would clash with the light app theme: let the CSS pick github-light there.
   const darkDefault = settings.codeTheme === 'vs-dark' || settings.codeTheme === 'github-dark';
   if (settings.codeTheme && !(settings.theme === 'light' && darkDefault)) root.dataset.codeTheme = settings.codeTheme;
@@ -624,12 +630,58 @@ const actions = {
     try { if (api.usage && api.usage.get) store.set({ usage: await api.usage.get() }); } catch { /* keep the last snapshot */ }
   },
   openUsage() { openUsageDialog({ store, api, actions }); },
+  openPalette() { openPalette({ store, actions }); },
+  openModelPicker() { if (ui.main) ui.main.composer.openModelPicker(); },
+  /**
+   * The one way to change who answers: { agent?, model? } (model null = the agent's default, undefined = the one last used with it).
+   * Asks for pay-as-you-go models, remembers the choice under "Recent" and leaves a note in the chat. -> Promise<boolean>
+   */
+  async switchTo({ agent, model }) {
+    const s = store.get();
+    const p = activeProject(s);
+    if (!p) return false;
+    const chat = s.chats[p.id];
+    if (chat && chat.running) { toast(t('work.queue.busy'), 'warn'); return false; }
+    const next = agent || p.agent;
+    if (next === p.agent && (model === undefined || (model || null) === (p.model || null))) return true;
+    const needOk = model ? modelNeedsAccept(model, s.settings) : null;
+    if (needOk && !(await actions.acceptModel(model, needOk))) return false;
+    const old = { agent: p.agent, model: p.model || null };
+    if (!(await actions.updateProject(p.id, { ...(next !== p.agent ? { agent: next } : {}), ...(model !== undefined ? { model: model || null } : {}) }))) return false;
+    actions.loadModels(next); // not awaited: the note must be in the chat before the next message
+    actions.loadThreads(p.id); // the conversation list shows the agent
+    const st = store.get();
+    const now = st.projects.find((x) => x.id === p.id);
+    writeStore('flowstate.recentModels', JSON.stringify(pushRecent(pushRecent(actions.recentModels(), old), now)));
+    if (chat && chat.messages.length) {
+      const name = currentModelLabel(st.models[next], now, true, t('model.defaultName'));
+      store.updateChat(p.id, (c) => addSystemNote(c, next !== old.agent ? 'model.switchedAgent' : 'model.switchedModel', { agent: t('agent.' + next), model: name }));
+    }
+    return true;
+  },
+  /** [{agent, model|null}], newest first. */
+  recentModels() { try { const v = JSON.parse(readStore('flowstate.recentModels', '[]')); return Array.isArray(v) ? v : []; } catch { return []; } },
+  /** Answer a question card ([] = skip). Goes into the waiting turn; if the agent no longer waits, it is sent as the next message. */
+  async answerQuestion(msg, answers) {
+    const p = activeProject(store.get());
+    if (!p) return;
+    if (msg.live) {
+      try {
+        const r = await api.agent.answer({ projectId: p.id, questionId: msg.toolId, answers: answers.map((a) => ({ question: a.question, choices: a.choices })) });
+        if (r && r.ok) return; // main emits 'question-answered', which settles the card
+      } catch { /* fall through: send it as a message */ }
+    }
+    store.updateChat(p.id, (c) => answerQuestion(c, msg.id, answers));
+    if (!answers.length) return;
+    const text = answersText(answers);
+    const chat = store.get().chats[p.id];
+    if (chat && chat.running) actions.enqueue(text); else await actions.send(text);
+  },
   /** Limit card / banner: move the active project to the other agent. */
   async switchAgent(agent) {
     const p = activeProject(store.get());
     if (!p || p.agent === agent) return;
-    await actions.updateProject(p.id, { agent });
-    toast(t('usage.limit.switched', { agent: t('agent.' + agent) }), 'success');
+    if (await actions.switchTo({ agent })) toast(t('usage.limit.switched', { agent: t('agent.' + agent) }), 'success');
   },
   async refreshDeepseek(force) {
     try {
@@ -763,7 +815,8 @@ function buildShell() {
   const splitter = h('div', { class: 'splitter', attrs: { role: 'separator', 'aria-orientation': 'vertical', tabindex: '0', 'aria-valuenow': '420' } });
   const artifacts = h('aside', { class: 'artifacts' });
   const app = h('div', { class: 'app' }, rail, sidebar, main, splitter, artifacts);
-  root.append(titlebar, bannerSlot, app);
+  const statusbar = h('footer', { class: 'statusbar', hidden: true });
+  root.append(titlebar, bannerSlot, app, statusbar);
   const deps = { store, api, actions, thumbs, menuDispatch: (item) => actions.menuDispatch(item) };
   window.__flowstateActions = { openAskAboutFile: (rel) => actions.openAskAboutFile(rel), enqueue: (text) => actions.enqueue(text), dequeue: (id) => actions.dequeue(id), openResend: (text) => actions.openResend(text) }; // file viewer button (mounted without actions)
   ui.rail = mountRail(rail, deps);
@@ -772,6 +825,7 @@ function buildShell() {
   ui.banners = mountBanners(bannerSlot, deps);
   ui.titlebar = mountTitlebar(titlebar, deps);
   ui.titlebar.syncTheme();
+  ui.statusbar = mountStatusbar(statusbar, deps);
   ui.artifacts = mountArtifacts({ aside: artifacts, splitter, app, store, api, actions });
   store.subscribe((s, prev) => {
     if (s.sidebarCollapsed !== prev.sidebarCollapsed || s.artifactsCollapsed !== prev.artifactsCollapsed || s.view !== prev.view) syncLayout(app);
@@ -908,6 +962,7 @@ async function boot() {
     ui.banners.update();
     ui.titlebar.update();
     ui.artifacts.update();
+    ui.statusbar.update();
     nav(document.querySelector('.rail'));
     if (store.get().settings.language !== l) store.set({ settings: { ...store.get().settings, language: l } });
   });

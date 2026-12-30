@@ -1,7 +1,7 @@
 {
   "name": "flowstate",
   "productName": "FlowState",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "FlowState - a desktop GUI for Claude Code and Antigravity CLIs",
   "author": {
     "name": "FlowState contributors",
@@ -35,6 +35,7 @@
     "e2e:queue": "node tests/e2e/queue-real.mjs",
     "e2e:attach": "node tests/e2e/attach-real.mjs",
     "e2e:accept": "node tests/e2e/accept-real.mjs",
+    "e2e:question": "node tests/e2e/question-real.mjs",
     "e2e:all": "node tests/e2e/run-all.mjs",
     "vendor": "node scripts/vendor.js",
     "icon": "node scripts/make-icon.mjs",

@@ -6,7 +6,7 @@
 //   Agent    = 'claude' | 'agy'
 //   Project  = { id, name, path, agent, mode, sessionId|null, lastOpened: ISO, autoCommit: boolean }
 //   Mode     = 'default' | 'acceptEdits' | 'plan' | 'auto'   (claude: auto->bypassPermissions; agy: default/acceptEdits->accept-edits, plan->plan, auto->auto)
-//   Settings = { language:'en'|'es', theme:'dark'|'light'|'gold', codeTheme, claudePath|null, agyPath|null,
+//   Settings = { language:'en'|'es', theme:<id in shared/themes.js>, codeTheme, claudePath|null, agyPath|null,
 //                lastProjectId|null, autoLaunch:boolean, walkthroughDone:boolean, developerMode:boolean (default true) }
 //   agent.send({projectId, text, allow?}) - allow: optional array (max 5) of {tool, pattern} per-turn permission rules for claude
 //                (tools Bash|PowerShell|Edit|MultiEdit|Write|NotebookEdit; pattern REQUIRED, exact: no '*', no parentheses); see src/main/permissions.js
@@ -27,6 +27,7 @@ export const CH = Object.freeze({
   projectsPickFolder: 'projects:pick-folder',// () -> string|null   (native dialog)
   // agent sessions
   agentSend: 'agent:send',                   // ({projectId, text}) -> {turnId}   spawns/continues; resumes project.sessionId
+  agentAnswer: 'agent:answer',               // ({projectId, questionId, answers:[{question, choices:[string]}]}) -> {ok}   [] = skip; ok false: the agent is not waiting
   agentStop: 'agent:stop',                   // (projectId) -> void
   agentStatus: 'agent:status',               // (projectId) -> {running:boolean}
   // health / prereqs
@@ -248,7 +249,7 @@ export const CH = Object.freeze({
 export const API_SHAPE = Object.freeze({
   settings: ['get', 'set'],
   projects: ['list', 'add', 'update', 'remove', 'pickFolder', 'defaultDir', 'newDir'],
-  agent: ['send', 'stop', 'status'],
+  agent: ['send', 'answer', 'stop', 'status'],
   health: ['check'],
   git: ['status', 'undoTurn'],
   versions: ['list', 'save', 'compare', 'restore', 'branch'],

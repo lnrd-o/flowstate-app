@@ -16,6 +16,8 @@
 //               from the turn: tool cards with status 'blocked' + pending permission messages)
 //   error       { id, role, kind, message, stderr }
 //   system      { id, role, key?, text? }       key is an i18n key rendered by the UI
+//   question    { id, role, toolId, questions:[{ question, header, multiSelect, options:[{label, description}] }], status:'pending'|'answered', live, answers }
+//               the agent asked the user something (AskUserQuestion). live: it waits inside the turn; else the answers go as the next message.
 //   limit       { id, role, agent, kind, status:'warning'|'rejected', resetsAt?, utilization?, message? }   usage limit card (one per kind/status per turn)
 // user messages may carry images: [rel] (attachment paths inside <project>/.flowstate/attachments).
 // 'todos' and 'subagent' events never create messages: they fill state.todos (agent task list) and state.subagents.
@@ -80,7 +82,11 @@ export function summarizeTool(name, input) {
  */
 export function addUserMessage(state, text, opts) {
   const o = opts || {};
-  const s = closeOpenAssistant(state);
+  // Any question still open is settled by this message (answered through the card, or by typing the answer).
+  const settled = state.messages.some((m) => m.role === 'question' && m.status === 'pending')
+    ? { ...state, messages: state.messages.map((m) => (m.role === 'question' && m.status === 'pending' ? { ...m, status: 'answered', live: false } : m)) }
+    : state;
+  const s = closeOpenAssistant(settled);
   const now = typeof o.now === 'number' ? o.now : null;
   const turn = { id: s.turn.id + 1, agent: o.agent || null, startedAt: now, lastEventAt: now, endedAt: null };
   const images = Array.isArray(o.images) ? o.images.filter((r) => typeof r === 'string' && r) : [];
@@ -95,9 +101,37 @@ export function resolvePermission(state, id, status) {
   return replaceAt(state, i, { ...state.messages[i], status });
 }
 
+/** Record the user's answers on a question card: answers = [{ question, header, choices: [label|text] }] (UI action, not an agent event). */
+export function answerQuestion(state, id, answers) {
+  const i = state.messages.findIndex((m) => m.id === id && m.role === 'question');
+  if (i < 0) return state;
+  return replaceAt(state, i, { ...state.messages[i], status: 'answered', live: false, answers: Array.isArray(answers) ? answers : [] });
+}
+
+/** The question the user still has to answer in this chat (the newest one), or null. */
+export function pendingQuestion(chat) {
+  const msgs = (chat && chat.messages) || [];
+  for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i].role === 'question' && msgs[i].status === 'pending') return msgs[i];
+  return null;
+}
+
+/** The turn is over: nobody waits for the answer any more (it can still be sent as a message). */
+function endLive(state) {
+  return state.messages.some((m) => m.role === 'question' && m.live) ? { ...state, messages: state.messages.map((m) => (m.role === 'question' && m.live ? { ...m, live: false } : m)) } : state;
+}
+
+/** The message sent to the agent for a set of answers (plain text: every agent understands it). */
+export function answersText(answers) {
+  const lines = (Array.isArray(answers) ? answers : []).map((a) => {
+    const label = (a.header || a.question || '').trim();
+    return '- ' + (label ? label + ': ' : '') + (a.choices || []).join(', ');
+  });
+  return 'My answers to your questions:\n' + lines.join('\n');
+}
+
 /** Append a small system note (i18n key) to the chat, e.g. after the user declined an approval. */
-export function addSystemNote(state, key) {
-  return push(closeOpenAssistant(state), { role: 'system', key });
+export function addSystemNote(state, key, vars) {
+  return push(closeOpenAssistant(state), { role: 'system', key, ...(vars ? { vars } : {}) });
 }
 
 /** Local failure (e.g. agent.send rejected): show an error and stop the running flag. */
@@ -179,6 +213,7 @@ function reduceCore(state, ev, now) {
       return push(s, { role: 'thinking', durationMs, tokens, outputTokens, text, steps: 1 });
     }
     case 'tool-use': {
+      if ((ev.kind || classifyTool(null, ev.name)) === 'ask') return state; // the question card (event 'question') replaces the tool card
       const s = closeOpenAssistant(state);
       const idx = findTool(s, ev.id);
       const name = ev.name || 'tool';
@@ -193,7 +228,21 @@ function reduceCore(state, ev, now) {
       }
       return push(s, card);
     }
+    case 'question': {
+      const questions = Array.isArray(ev.questions) ? ev.questions : [];
+      const qi = ev.id == null ? -1 : state.messages.findIndex((m) => m.role === 'question' && m.toolId === ev.id);
+      if (qi >= 0) return ev.live && state.messages[qi].status === 'pending' ? replaceAt(state, qi, { ...state.messages[qi], live: true }) : state; // now the CLI waits for it
+      if (!questions.length) return state;
+      return push(closeOpenAssistant(state), { role: 'question', toolId: ev.id, questions, status: 'pending', answers: null, live: !!ev.live });
+    }
+    case 'question-answered': {
+      const qi = state.messages.findIndex((m) => m.role === 'question' && m.toolId === ev.id);
+      return qi < 0 ? state : answerQuestion(state, state.messages[qi].id, ev.answers);
+    }
     case 'tool-result': {
+      // The CLI cannot wait for the user, so it answers its own question tool with an error: that is not a blocked action.
+      if (ev.id != null && state.messages.some((m) => m.role === 'question' && m.toolId === ev.id)) return state;
+      if ((ev.kind || classifyTool(null, ev.name)) === 'ask') return state;
       const idx = findTool(state, ev.id);
       const isCommand = (ev.kind || (idx >= 0 ? state.messages[idx].kind : classifyTool(null, ev.name))) === 'command';
       const exitCode = typeof ev.exitCode === 'number' ? ev.exitCode : null;
@@ -236,6 +285,7 @@ function reduceCore(state, ev, now) {
     }
     case 'permission-denied':
     case 'permission-request': {
+      if (classifyTool(null, ev.tool) === 'ask') return state; // a question for the user, not an action to approve
       if (state.messages.some((m) => m.role === 'permission' && m.toolId === ev.id && ev.id != null)) return state;
       const ti = ev.type === 'permission-denied' ? findTool(state, ev.id) : -1;
       if (ti >= 0) {
@@ -287,7 +337,7 @@ function reduceCore(state, ev, now) {
       return { ...state, subagents: subagents.slice(-30) };
     }
     case 'result': {
-      let s = closeOpenAssistant(state);
+      let s = endLive(closeOpenAssistant(state));
       if (!s.turnHadText && ev.ok !== false && ev.text) {
         s = push(s, { role: 'assistant', text: String(ev.text), open: false, fromDelta: false });
       }
@@ -298,7 +348,7 @@ function reduceCore(state, ev, now) {
       return { ...s, running: false };
     }
     case 'error': {
-      const s = closeOpenAssistant(state);
+      const s = ev.kind === 'parse' ? closeOpenAssistant(state) : endLive(closeOpenAssistant(state));
       if (turnHasLimit(s) && looksLikeLimitText(ev.message)) return { ...s, running: false }; // the limit card already says it
       const next = push(s, {
         role: 'error', kind: ev.kind || 'process', message: ev.message || '', stderr: ev.stderr || '',

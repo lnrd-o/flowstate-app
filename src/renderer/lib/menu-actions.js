@@ -3,7 +3,8 @@
 import { activeProject } from './store.js';
 import { t } from './i18n.js';
 
-export const THEMES = Object.freeze(['dark', 'light', 'gold']);
+import { THEMES } from '../../shared/themes.js';
+export { THEMES };
 
 /**
  * createMenuActions({ store, api, actions, ui, notify }) -> { has(id), run(id), ids }
@@ -27,6 +28,8 @@ export function createMenuActions({ store, api, actions, ui, notify }) {
     'edit.clearHistory': needProject((p) => actions.clearHistory(p.id)),
     'view.toggleSidebar': () => actions.toggleSidebar(),
     'view.toggleArtifacts': () => actions.toggleArtifacts(),
+    'view.palette': () => actions.openPalette(),
+    'view.model': needProject(() => { showChat(); actions.openModelPicker(); }),
     'view.tasks': () => actions.setView('tasks'),
     'view.usage': () => actions.openUsage(),
     'view.devMode': () => actions.toggleDeveloper(),

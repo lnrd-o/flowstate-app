@@ -5,7 +5,7 @@ Electron + plain JavaScript (ES modules, no framework, no bundler). Windows firs
 
 Run your coding agents without a terminal: a Claude-style 3-column UI (projects / chat / artifacts),
 per-project session resume, git auto-versioning, a VPN warning, adjustable prompt templates, EN/ES,
-three themes (Dark, Light, Dark Gold) and a **Methodology** system that records a project's workflow,
+ten themes (Dark, Light, Graphite, Dark Gold, Ocean, Forest, Crimson, Tokyo Night, Mocha, Nord) and a **Methodology** system that records a project's workflow,
 shows it as a graph and replays it on new projects.
 
 ## Quick start

@@ -7,6 +7,7 @@ import { statusChip } from '../lib/login-state.js';
 import { isGlobalDev } from '../lib/store.js';
 import { installJobs } from '../lib/install-state.js';
 import { cleanKey, deepseekError } from '../lib/deepseek.js';
+import { themeKey } from '../../shared/themes.js';
 import { SETUP_STEPS, THEMES, stepProgress, nextIndex, prevIndex, stepError, toolRows, helperRows, helpersState } from '../lib/setup-steps.js';
 
 function chip(tone, text) { return h('span', { class: 'badge badge--' + tone }, h('span', { class: 'badge__dot' }), text); }
@@ -110,11 +111,10 @@ export function openSetupWizard({ store, api, actions }) {
 
   function lookStep() {
     const theme = THEMES.includes(store.get().settings.theme) ? store.get().settings.theme : 'dark';
-    const names = { dark: 'settings.themeDark', light: 'settings.themeLight', gold: 'settings.themeGold' };
     const group = h('div', { class: 'wt-themes', attrs: { role: 'radiogroup', 'aria-label': t('settings.theme') } },
-      ...THEMES.map((th) => radioCard(theme === th, t(names[th]), () => { actions.updateSettings({ theme: th }).then(() => render()); },
+      ...THEMES.map((th) => radioCard(theme === th, t('settings.' + themeKey(th)), () => { actions.updateSettings({ theme: th }).then(() => render()); },
         h('span', { class: 'wt-prev wt-prev--' + th, attrs: { 'aria-hidden': 'true' } }, h('span', { class: 'wt-prev__bar' }), h('span', { class: 'wt-prev__line' }), h('span', { class: 'wt-prev__line wt-prev__line--short' }), h('span', { class: 'wt-prev__btn' })),
-        h('span', { class: 'wt-mode__title strong', text: t(names[th]) }))));
+        h('span', { class: 'wt-mode__title strong', text: t('settings.' + themeKey(th)) }))));
     radioKeys(group);
     return [h('p', { text: t('setup.lookText') }), group];
   }

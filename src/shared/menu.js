@@ -9,6 +9,8 @@
 //  - 'view.theme.*' are radios; 'view.devMode' is a checkbox (state from settings.developerMode).
 // The accelerator strings use Electron syntax ('CmdOrCtrl+B').
 
+import { THEMES, themeKey } from './themes.js';
+
 export const MENU = Object.freeze([
   { id: 'file', label: 'menu.file', submenu: [
     { id: 'file.newProject', label: 'menu.newProject', accelerator: 'CmdOrCtrl+N', handler: 'renderer' },
@@ -36,6 +38,9 @@ export const MENU = Object.freeze([
     { id: 'edit.clearHistory', label: 'menu.clearHistory', handler: 'renderer' },
   ] },
   { id: 'view', label: 'menu.view', submenu: [
+    { id: 'view.palette', label: 'menu.palette', accelerator: 'CmdOrCtrl+Shift+P', handler: 'renderer' },
+    { id: 'view.model', label: 'menu.switchModel', accelerator: 'CmdOrCtrl+Shift+M', handler: 'renderer' },
+    { type: 'separator' },
     { id: 'view.toggleSidebar', label: 'menu.toggleSidebar', accelerator: 'CmdOrCtrl+B', handler: 'renderer' },
     { id: 'view.toggleArtifacts', label: 'menu.toggleArtifacts', accelerator: 'CmdOrCtrl+J', handler: 'renderer' },
     { type: 'separator' },
@@ -44,9 +49,7 @@ export const MENU = Object.freeze([
     { type: 'separator' },
     { id: 'view.devMode', label: 'menu.devMode', type: 'checkbox', accelerator: 'CmdOrCtrl+Shift+D', handler: 'renderer' },
     { id: 'view.theme', label: 'menu.theme', submenu: [
-      { id: 'view.theme.dark', label: 'menu.themeDark', type: 'radio', handler: 'renderer' },
-      { id: 'view.theme.light', label: 'menu.themeLight', type: 'radio', handler: 'renderer' },
-      { id: 'view.theme.gold', label: 'menu.themeGold', type: 'radio', handler: 'renderer' },
+      ...THEMES.map((id) => ({ id: 'view.theme.' + id, label: 'menu.' + themeKey(id), type: 'radio', handler: 'renderer' })),
     ] },
     { type: 'separator' },
     { id: 'view.zoomIn', label: 'menu.zoomIn', accelerator: 'CmdOrCtrl+Plus', role: 'zoomIn', handler: 'main' },

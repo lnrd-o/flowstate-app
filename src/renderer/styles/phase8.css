@@ -7,6 +7,7 @@
 
 .wt-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
 .wt-themes .wt-mode { align-items: stretch; }
+@media (max-width: 900px) { .wt-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .wt-themes { grid-template-columns: 1fr; } }
 .wt-prev { display: flex; flex-direction: column; gap: 5px; padding: 8px; border-radius: var(--radius-md); border: 1px solid var(--border-strong); height: 76px; }
 .wt-prev__bar { height: 8px; width: 40%; border-radius: 3px; background: currentColor; opacity: 0.9; }
@@ -16,6 +17,13 @@
 .wt-prev--dark { background: #000; color: #fff; }
 .wt-prev--light { background: #fff; color: #000; }
 .wt-prev--gold { background: #0d0b06; color: #d4af37; }
+.wt-prev--ocean { background: #0b0f14; color: #4da8ff; }
+.wt-prev--forest { background: #0a100c; color: #5fc77e; }
+.wt-prev--crimson { background: #120a0b; color: #e0546a; }
+.wt-prev--graphite { background: #1b1b1d; color: #b8e04a; }
+.wt-prev--tokyo { background: #1a1b26; color: #7aa2f7; }
+.wt-prev--mocha { background: #1e1e2e; color: #fab387; }
+.wt-prev--nord { background: #2e3440; color: #88c0d0; }
 
 .wt-extra { display: flex; flex-direction: column; gap: var(--space-2); }
 

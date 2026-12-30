@@ -208,7 +208,7 @@ test('menu: view model reflects state, recent projects, devOnly and separators',
   assert.deepEqual(recent.items.map((i) => i.label), ['ClaudeClient', 'notes']);
   assert.equal(all.find((i) => i.id === 'view.devMode').checked, false);
   assert.equal(buildMenuView(model(), ctx({ developerMode: true })).flatMap((m) => flat(m.items)).find((i) => i.id === 'view.devMode').checked, true);
-  assert.deepEqual(all.filter((i) => i.id && i.id.startsWith('view.theme.')).map((i) => [i.id, i.checked]), [['view.theme.dark', false], ['view.theme.light', false], ['view.theme.gold', true]]);
+  assert.deepEqual(all.filter((i) => i.id && i.id.startsWith('view.theme.')).map((i) => [i.id, i.checked]), ['dark', 'light', 'graphite', 'gold', 'ocean', 'forest', 'crimson', 'tokyo', 'mocha', 'nord'].map((x) => ['view.theme.' + x, x === 'gold']));
   assert.equal(all.find((i) => i.id === 'view.devtools'), undefined); // devOnly hidden in a packaged app
   assert.ok(buildMenuView(model(), ctx({ packaged: false })).flatMap((m) => flat(m.items)).find((i) => i.id === 'view.devtools'));
   assert.equal(all.find((i) => i.id === 'file.newProject').accel, 'Ctrl+N');

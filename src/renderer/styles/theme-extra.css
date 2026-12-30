@@ -1,0 +1,202 @@
+/* FlowState extra themes: Ocean, Forest, Crimson. Same structure as theme-gold.css (surfaces/text/accent/status/code),
+   activated with <html data-theme="ocean|forest|crimson">. Must load AFTER tokens.css (same specificity as :root).
+   Contrast spot-checked the same way as Dark Gold: accent-btn text (--on-accent) and --accent-text on panels/cards >= 4.5:1. ASCII only. */
+
+/* Ocean: cool slate-blue surfaces, cyan-blue accent (the calm "editor at night" look of Cursor / VS Code Dark+). */
+[data-theme="ocean"] {
+  color-scheme: dark;
+
+  --bg: #0b0f14;
+  --bg-panel: #0e1420;
+  --bg-card: #121a28;
+  --bg-elev: #17202f;
+  --bg-input: #0a0e16;
+  --bg-hover: rgba(148, 196, 255, 0.06);
+  --bg-active: rgba(148, 196, 255, 0.10);
+  --bg-overlay: rgba(4, 7, 12, 0.7);
+
+  --border: rgba(148, 196, 255, 0.12);
+  --border-strong: rgba(148, 196, 255, 0.24);
+
+  --text: #e8eef7;
+  --text-2: #96a6bf;
+  --text-3: #7488a3;
+
+  --accent: #4da8ff;
+  --accent-hover: #6fb9ff;
+  --accent-btn: #4da8ff;
+  --accent-btn-hover: #6fb9ff;
+  --accent-soft: rgba(77, 168, 255, 0.14);
+  --accent-text: #7cc0ff;
+  --on-accent: #06101c;
+
+  --green: #3ecf6e;
+  --green-soft: rgba(62, 207, 110, 0.14);
+  --green-text: #5fe08d;
+  --amber: #f5a524;
+  --amber-soft: rgba(245, 165, 36, 0.14);
+  --amber-text: #f7b94f;
+  --red: #ff6b6b;
+  --red-soft: rgba(255, 107, 107, 0.14);
+  --red-text: #ff9292;
+
+  --focus: #7cc0ff;
+  --selection: rgba(77, 168, 255, 0.30);
+  --scrollbar: rgba(148, 196, 255, 0.18);
+  --scrollbar-hover: rgba(148, 196, 255, 0.30);
+
+  --code-bg: #0a0e16;
+  --code-header-bg: #0e1420;
+  --code-inline-bg: rgba(148, 196, 255, 0.10);
+}
+
+/* Forest: deep green surfaces, warm leaf-green accent. */
+[data-theme="forest"] {
+  color-scheme: dark;
+
+  --bg: #0a100c;
+  --bg-panel: #0e1612;
+  --bg-card: #131d17;
+  --bg-elev: #19261e;
+  --bg-input: #0a0f0c;
+  --bg-hover: rgba(158, 224, 158, 0.06);
+  --bg-active: rgba(158, 224, 158, 0.10);
+  --bg-overlay: rgba(4, 9, 6, 0.7);
+
+  --border: rgba(158, 224, 158, 0.12);
+  --border-strong: rgba(158, 224, 158, 0.24);
+
+  --text: #e8f3e9;
+  --text-2: #9bb5a2;
+  --text-3: #7c9484;
+
+  --accent: #5fc77e;
+  --accent-hover: #7fd79a;
+  --accent-btn: #5fc77e;
+  --accent-btn-hover: #7fd79a;
+  --accent-soft: rgba(95, 199, 126, 0.14);
+  --accent-text: #86d9a0;
+  --on-accent: #06180c;
+
+  --green: #5fc77e;
+  --green-soft: rgba(95, 199, 126, 0.14);
+  --green-text: #86d9a0;
+  --amber: #e0b04a;
+  --amber-soft: rgba(224, 176, 74, 0.14);
+  --amber-text: #f0c35f;
+  --red: #e8685f;
+  --red-soft: rgba(232, 104, 95, 0.14);
+  --red-text: #f08a82;
+
+  --focus: #86d9a0;
+  --selection: rgba(95, 199, 126, 0.30);
+  --scrollbar: rgba(158, 224, 158, 0.18);
+  --scrollbar-hover: rgba(158, 224, 158, 0.30);
+
+  --code-bg: #0a0f0c;
+  --code-header-bg: #0e1612;
+  --code-inline-bg: rgba(158, 224, 158, 0.10);
+}
+
+/* Crimson: warm near-black surfaces, deep rose-red accent. */
+[data-theme="crimson"] {
+  color-scheme: dark;
+
+  --bg: #120a0b;
+  --bg-panel: #180e10;
+  --bg-card: #1e1215;
+  --bg-elev: #28171a;
+  --bg-input: #0f0909;
+  --bg-hover: rgba(255, 158, 158, 0.06);
+  --bg-active: rgba(255, 158, 158, 0.10);
+  --bg-overlay: rgba(10, 5, 5, 0.7);
+
+  --border: rgba(255, 158, 158, 0.12);
+  --border-strong: rgba(255, 158, 158, 0.24);
+
+  --text: #f6e9ea;
+  --text-2: #bb9ca0;
+  --text-3: #9c8184;
+
+  --accent: #e0546a;
+  --accent-hover: #ea7488;
+  --accent-btn: #e0546a;
+  --accent-btn-hover: #ea7488;
+  --accent-soft: rgba(224, 84, 106, 0.14);
+  --accent-text: #ef8395;
+  --on-accent: #1c0609;
+
+  --green: #4cc27f;
+  --green-soft: rgba(76, 194, 127, 0.14);
+  --green-text: #6fd89a;
+  --amber: #e0a04a;
+  --amber-soft: rgba(224, 160, 74, 0.14);
+  --amber-text: #f0b45f;
+  --red: #e0546a;
+  --red-soft: rgba(224, 84, 106, 0.14);
+  --red-text: #ef8395;
+
+  --focus: #ef8395;
+  --selection: rgba(224, 84, 106, 0.30);
+  --scrollbar: rgba(255, 158, 158, 0.18);
+  --scrollbar-hover: rgba(255, 158, 158, 0.30);
+
+  --code-bg: #0f0909;
+  --code-header-bg: #180e10;
+  --code-inline-bg: rgba(255, 158, 158, 0.10);
+}
+
+/* Graphite: neutral charcoal panels on a darker frame, white buttons, lime highlights. */
+[data-theme="graphite"] {
+  color-scheme: dark;
+  --bg: #111113; --bg-panel: #1b1b1d; --bg-card: #232325; --bg-elev: #28282b; --bg-input: #161618;
+  --bg-hover: rgba(255, 255, 255, 0.05); --bg-active: rgba(255, 255, 255, 0.10); --bg-overlay: rgba(0, 0, 0, 0.66);
+  --border: rgba(255, 255, 255, 0.08); --border-strong: rgba(255, 255, 255, 0.17);
+  --text: #ececee; --text-2: #aaaaaf; --text-3: #929298;
+  --accent: #b8e04a; --accent-hover: #c9ec6a; --accent-btn: #f4f4f5; --accent-btn-hover: #ffffff; --accent-soft: rgba(184, 224, 74, 0.12); --accent-text: #c3e661; --on-accent: #111113;
+  --green: #b8e04a; --green-soft: rgba(184, 224, 74, 0.12); --green-text: #c3e661;
+  --amber: #e5a45c; --amber-soft: rgba(229, 164, 92, 0.14); --amber-text: #f0b877;
+  --focus: #c3e661; --selection: rgba(184, 224, 74, 0.26); --scrollbar: rgba(255, 255, 255, 0.15); --scrollbar-hover: rgba(255, 255, 255, 0.27);
+  --code-bg: #161618; --code-header-bg: #1f1f21; --code-inline-bg: rgba(255, 255, 255, 0.08);
+}
+
+/* Tokyo Night, Mocha (Catppuccin) and Nord: the well-known editor palettes. */
+[data-theme="tokyo"] {
+  color-scheme: dark;
+  --bg: #16161e; --bg-panel: #1a1b26; --bg-card: #1f2231; --bg-elev: #24283b; --bg-input: #14141b;
+  --bg-hover: rgba(122, 162, 247, 0.08); --bg-active: rgba(122, 162, 247, 0.15); --bg-overlay: rgba(10, 10, 16, 0.7);
+  --border: rgba(122, 162, 247, 0.14); --border-strong: rgba(122, 162, 247, 0.28);
+  --text: #c8d0f0; --text-2: #a0a9cf; --text-3: #8b94bb;
+  --accent: #7aa2f7; --accent-hover: #93b5fa; --accent-btn: #7aa2f7; --accent-btn-hover: #93b5fa; --accent-soft: rgba(122, 162, 247, 0.15); --accent-text: #8fb1fa; --on-accent: #11121a;
+  --green: #9ece6a; --green-soft: rgba(158, 206, 106, 0.14); --green-text: #aed97e;
+  --amber: #e0af68; --amber-soft: rgba(224, 175, 104, 0.14); --amber-text: #e8bd7f;
+  --red: #f7768e; --red-soft: rgba(247, 118, 142, 0.14); --red-text: #f98da1;
+  --focus: #8fb1fa; --selection: rgba(122, 162, 247, 0.30); --scrollbar: rgba(122, 162, 247, 0.20); --scrollbar-hover: rgba(122, 162, 247, 0.34);
+  --code-bg: #14141b; --code-header-bg: #1a1b26; --code-inline-bg: rgba(122, 162, 247, 0.12);
+}
+[data-theme="mocha"] {
+  color-scheme: dark;
+  --bg: #11111b; --bg-panel: #181825; --bg-card: #1e1e2e; --bg-elev: #292a3c; --bg-input: #13131d;
+  --bg-hover: rgba(205, 214, 244, 0.06); --bg-active: rgba(205, 214, 244, 0.12); --bg-overlay: rgba(10, 10, 16, 0.7);
+  --border: rgba(205, 214, 244, 0.11); --border-strong: rgba(205, 214, 244, 0.22);
+  --text: #cdd6f4; --text-2: #a6adc8; --text-3: #9399b2;
+  --accent: #fab387; --accent-hover: #fbc4a0; --accent-btn: #fab387; --accent-btn-hover: #fbc4a0; --accent-soft: rgba(250, 179, 135, 0.13); --accent-text: #fab387; --on-accent: #1e1410;
+  --green: #a6e3a1; --green-soft: rgba(166, 227, 161, 0.13); --green-text: #a6e3a1;
+  --amber: #f9e2af; --amber-soft: rgba(249, 226, 175, 0.12); --amber-text: #f9e2af;
+  --red: #f38ba8; --red-soft: rgba(243, 139, 168, 0.14); --red-text: #f38ba8;
+  --focus: #fab387; --selection: rgba(250, 179, 135, 0.26); --scrollbar: rgba(205, 214, 244, 0.17); --scrollbar-hover: rgba(205, 214, 244, 0.30);
+  --code-bg: #13131d; --code-header-bg: #181825; --code-inline-bg: rgba(205, 214, 244, 0.09);
+}
+[data-theme="nord"] {
+  color-scheme: dark;
+  --bg: #272c36; --bg-panel: #2e3440; --bg-card: #353c4a; --bg-elev: #3b4252; --bg-input: #2a303b;
+  --bg-hover: rgba(216, 222, 233, 0.06); --bg-active: rgba(216, 222, 233, 0.12); --bg-overlay: rgba(25, 29, 36, 0.7);
+  --border: rgba(216, 222, 233, 0.12); --border-strong: rgba(216, 222, 233, 0.24);
+  --text: #eceff4; --text-2: #c3cbd9; --text-3: #abb5c6;
+  --accent: #88c0d0; --accent-hover: #9dcddb; --accent-btn: #88c0d0; --accent-btn-hover: #9dcddb; --accent-soft: rgba(136, 192, 208, 0.16); --accent-text: #9dcddb; --on-accent: #1d222b;
+  --green: #a3be8c; --green-soft: rgba(163, 190, 140, 0.16); --green-text: #b5cda1;
+  --amber: #ebcb8b; --amber-soft: rgba(235, 203, 139, 0.14); --amber-text: #ebcb8b;
+  --red: #d8737e; --red-soft: rgba(216, 115, 126, 0.17); --red-text: #eda0a8;
+  --focus: #9dcddb; --selection: rgba(136, 192, 208, 0.30); --scrollbar: rgba(216, 222, 233, 0.18); --scrollbar-hover: rgba(216, 222, 233, 0.32);
+  --code-bg: #2a303b; --code-header-bg: #2e3440; --code-inline-bg: rgba(216, 222, 233, 0.10);
+}

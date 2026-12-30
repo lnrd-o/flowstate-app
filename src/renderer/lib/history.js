@@ -17,10 +17,11 @@ export function replayHistory(records, base, opts) {
     if (r.t === 'user' && typeof r.text === 'string') state = addUserMessage(state, r.text, { agent, now, images: r.images });
     else if (r.t === 'event' && r.event) state = reduceEvent(state, r.event, { now });
   }
-  return { ...state, running: false };
+  // nothing runs after a restart, so no question is being waited for either
+  return { ...state, running: false, messages: state.messages.map((m) => (m.role === 'question' && m.live ? { ...m, live: false } : m)) };
 }
 
-const DEDUPE_TYPES = new Set(['session', 'tool-use', 'tool-result', 'result', 'error', 'text', 'thinking', 'file-change', 'permission-request', 'permission-denied']);
+const DEDUPE_TYPES = new Set(['session', 'tool-use', 'tool-result', 'result', 'error', 'text', 'thinking', 'file-change', 'permission-request', 'permission-denied', 'question', 'question-answered']);
 
 /**
  * Drop buffered live events that are already present among the last records (history was read after the

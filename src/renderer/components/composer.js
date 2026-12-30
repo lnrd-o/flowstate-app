@@ -12,14 +12,12 @@ import { createAttachments } from './attachments.js';
 import { mountModelPicker } from './model-picker.js';
 import { suggestionChips } from '../lib/images.js';
 import { toast } from './modal.js';
+import { pendingQuestion } from '../lib/events.js';
 
 const MODES = ['default', 'acceptEdits', 'plan', 'auto'];
-import { disabledSourceOf, enabledAgents } from '../../shared/sources.js';
+import { disabledSourceOf, enabledAgents, visibleAgents } from '../../shared/sources.js';
 const AGENTS = ['claude', 'agy', 'opencode'];
-/** Agents offered in the switch: opencode only when detected (or already this project's agent). */
-export function visibleAgents(project, health) {
-  return AGENTS.filter((a) => a !== 'opencode' || (health && health.opencode && health.opencode.found) || (project && project.agent === 'opencode'));
-}
+export { visibleAgents };
 
 /** Why sending is blocked, as an i18n key + vars (or null). Pure; exported for tests of the logic. */
 export function sendBlockReason(project, health, signedIn, settings) {
@@ -47,7 +45,7 @@ export function mountComposer(root, { store, api, actions, thumbs }) {
       agentIcon(a, { size: 14 }), h('span', { class: 'seg-agent__label', text: t('agent.' + a) }));
     b.addEventListener('click', () => {
       const p = activeProject(store.get());
-      if (p && p.agent !== a) actions.updateProject(p.id, { agent: a });
+      if (p && p.agent !== a) actions.switchTo({ agent: a });
     });
     segmented.appendChild(b);
     return b;
@@ -153,7 +151,9 @@ export function mountComposer(root, { store, api, actions, thumbs }) {
       input.value = ''; drafts.delete(p.id);
       if (actions.draftChanged) actions.draftChanged(p.id, '');
       autosize(); paintSend();
-      actions.enqueue(text);
+      const q = pendingQuestion(chat); // the agent is waiting for an answer: what the user types IS the answer (queued, it would wait for ever)
+      if (q && q.live) actions.answerQuestion(q, q.questions.map((x) => ({ question: x.question, header: x.header, choices: [text.slice(0, 4000)] })));
+      else actions.enqueue(text);
       return;
     }
     input.value = '';
@@ -302,6 +302,7 @@ export function mountComposer(root, { store, api, actions, thumbs }) {
     update: render,
     focus: () => input.focus(),
     openPicker: () => att.pick(),
+    openModelPicker: () => picker.open(),
     addFiles: (files) => att.addFiles(files),
     /** Restore a saved draft for a project (boot / project switch). Never overwrites what the user already typed. */
     setDraft(pid, text) {

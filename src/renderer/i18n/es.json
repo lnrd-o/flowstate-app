@@ -169,6 +169,13 @@
     "themeDark": "Oscuro",
     "themeLight": "Claro",
     "themeGold": "Oscuro Dorado",
+    "themeGraphite": "Grafito",
+    "themeOcean": "Oc\u00e9ano",
+    "themeForest": "Bosque",
+    "themeCrimson": "Carmes\u00ed",
+    "themeTokyo": "Tokyo Night",
+    "themeMocha": "Mocha",
+    "themeNord": "Nord",
     "codeTheme": "Tema de c\u00f3digo",
     "claudePath": "Ruta de la CLI de Claude",
     "agyPath": "Ruta de la CLI de Antigravity",
@@ -642,6 +649,15 @@
     "themeDark": "Oscuro",
     "themeLight": "Claro",
     "themeGold": "Oscuro dorado",
+    "themeGraphite": "Grafito",
+    "themeOcean": "Oc\u00e9ano",
+    "themeForest": "Bosque",
+    "themeCrimson": "Carmes\u00ed",
+    "themeTokyo": "Tokyo Night",
+    "themeMocha": "Mocha",
+    "themeNord": "Nord",
+    "palette": "Paleta de comandos...",
+    "switchModel": "Cambiar de modelo...",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "zoomReset": "Tama\u00f1o real",
@@ -1136,6 +1152,47 @@
       "blockedFile": "Esperando tu OK para cambiar {file}"
     }
   },
+  "question": {
+    "title": "{agent} tiene una pregunta",
+    "titleDone": "{agent} pregunt\u00f3",
+    "send": "Enviar respuesta",
+    "skip": "Omitir",
+    "other": "Tu propia respuesta",
+    "otherHint": "O escribe tu propia respuesta",
+    "typeHint": "Escribe tu respuesta",
+    "multi": "Puedes elegir m\u00e1s de una",
+    "waiting": "{agent} espera tu respuesta",
+    "later": "Tu respuesta se env\u00eda como el siguiente mensaje",
+    "skipped": "Omitida",
+    "answeredBelow": "Respondida en tu siguiente mensaje",
+    "bar": "{agent} espera tu respuesta",
+    "go": "Responder"
+  },
+  "palette": {
+    "hint": "Escribe un comando, proyecto o conversaci\u00f3n",
+    "none": "Nada coincide",
+    "useAgent": "Usar {agent}",
+    "mode": "Modo de permisos: {mode}",
+    "group": {
+      "agent": "Agente",
+      "mode": "Modo",
+      "chat": "Conversaci\u00f3n",
+      "command": "Comando",
+      "theme": "Tema",
+      "project": "Proyecto"
+    }
+  },
+  "statusbar": {
+    "label": "Barra de estado",
+    "git": "Abrir versiones",
+    "changes": "{n} cambios",
+    "clean": "sin cambios",
+    "idle": "Listo",
+    "running": "Trabajando",
+    "question": "Espera tu respuesta",
+    "queued": "{n} en cola",
+    "palette": "Comandos"
+  },
   "approval": {
     "title": "Necesita tu OK",
     "titleMany": "Necesita tu OK",
@@ -1236,6 +1293,13 @@
     }
   },
   "model": {
+    "recent": "Recientes",
+    "search": "Buscar modelos de cualquier agente",
+    "noMatch": "Ning\u00fan modelo coincide con \"{query}\"",
+    "signInNeeded": "falta iniciar sesi\u00f3n",
+    "handoff": "Elegir un modelo de otro agente inicia una sesi\u00f3n nueva con \u00e9l. Lee las notas de esta conversaci\u00f3n, as\u00ed que el trabajo contin\u00faa.",
+    "switchedAgent": "Ahora usas {agent} - {model}. Lee las notas de esta conversaci\u00f3n antes de responder.",
+    "switchedModel": "Ahora usas {model}.",
     "label": "Modelo",
     "group": {
       "claude": "Claude",

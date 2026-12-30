@@ -1,9 +1,12 @@
-// Composer toolbar: model dropdown (menu button + panel) and effort select.
+// Composer toolbar: model picker (search over every enabled agent's models, recent ones first) and effort select.
 // Developer mode: model names with their ids and all five effort levels. Simple mode: friendly names only, "Speed vs quality" Fast / Balanced / Thorough.
 import { h, icon, nextId } from '../lib/dom.js';
 import { t } from '../lib/i18n.js';
 import { activeProject, isDev } from '../lib/store.js';
-import { filterModelsBySource } from '../../shared/sources.js';
+import { enabledAgents, filterModelsBySource, visibleAgents } from '../../shared/sources.js';
+import { filterItems, MAX_RECENT } from '../lib/quick-match.js';
+import { agentIcon } from './agent-icon.js';
+import { groupLabel } from './queue-resend.js';
 import { modelNeedsAccept } from '../lib/policy.js';
 import { currentModelLabel, displayEffort, effortValues, groupModelOptions, modelOptions, modelToStore, modelsNeedSignIn } from '../lib/models.js';
 
@@ -13,10 +16,24 @@ export function mountModelPicker({ store, actions }) {
   const btn = h('button', { class: 'btn btn--sm mp__btn', type: 'button', attrs: { 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': panelId } },
     icon('sparkles'), label, icon('chevron', 'mp__chev'));
   const panel = h('div', { class: 'menu mp__panel', id: panelId, hidden: true, attrs: { role: 'menu' } });
+  const title = h('span', { class: 'mp__title' });
+  const head = h('div', { class: 'mp__head' });
+  const listEl = h('div');
   const effort = h('select', { class: 'select select--sm mp__effort', id: 'composer-effort', style: 'width:auto' });
   const el = h('div', { class: 'mp' }, btn, panel);
   let open = false;
   let items = [];
+
+  let index = -1; // keyboard position while the focus stays in the search box
+  const search = h('input', { class: 'input input--sm mp__search', type: 'text', spellcheck: false });
+
+  panel.append(h('div', { class: 'mp__top' }, head, search), listEl);
+
+  /** Agents whose models are offered: this project's first, then the other enabled ones. */
+  function agentsOf(s, p) {
+    const on = enabledAgents(s.settings);
+    return [p.agent, ...visibleAgents(p, s.health).filter((x) => x !== p.agent && on.includes(x))];
+  }
 
   function setOpen(v, restore = true) {
     if (open === v) return;
@@ -26,10 +43,13 @@ export function mountModelPicker({ store, actions }) {
     if (v) {
       const s = store.get();
       const p = activeProject(s);
-      if (p) actions.loadModels(p.agent, { force: !!(s.models[p.agent] && s.models[p.agent].error) });
+      search.value = '';
+      index = -1;
+      if (p) for (const ag of agentsOf(s, p)) actions.loadModels(ag, { force: ag === p.agent && !!(s.models[ag] && s.models[ag].error) });
       paintPanel();
-      const first = items.find((b) => b.getAttribute('aria-checked') === 'true') || items[0] || panel.querySelector('button:not([disabled])');
-      if (first) first.focus();
+      search.focus();
+      const cur = items.find((x) => x.getAttribute('aria-checked') === 'true');
+      if (cur) cur.scrollIntoView({ block: 'nearest' });
       document.addEventListener('pointerdown', onDoc, true);
     } else {
       document.removeEventListener('pointerdown', onDoc, true);
@@ -37,106 +57,127 @@ export function mountModelPicker({ store, actions }) {
     }
   }
   const onDoc = (e) => { if (!el.contains(e.target)) setOpen(false, false); };
+  const mark = () => items.forEach((x, i) => { x.classList.toggle('is-active', i === index); if (i === index) x.scrollIntoView({ block: 'nearest' }); });
 
   btn.addEventListener('click', () => setOpen(!open));
   btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); } });
+  search.addEventListener('input', () => { index = search.value.trim() ? 0 : -1; paintPanel(); mark(); });
   panel.addEventListener('keydown', (e) => {
-    const all = [...panel.querySelectorAll('button:not([disabled])')];
-    const i = all.indexOf(document.activeElement);
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); }
-    else if (e.key === 'Tab') setOpen(false, false);
-    else if (e.key === 'ArrowDown') { e.preventDefault(); all[(i + 1) % all.length].focus(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); all[(i - 1 + all.length) % all.length].focus(); }
-    else if (e.key === 'Home') { e.preventDefault(); all[0].focus(); }
-    else if (e.key === 'End') { e.preventDefault(); all[all.length - 1].focus(); }
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) {
+      e.preventDefault();
+      const n = items.length;
+      let i = index;
+      for (let k = 0; k < n; k++) { i = i < 0 && e.key === 'ArrowUp' ? n - 1 : (i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; if (!items[i].disabled) break; }
+      index = i; mark(); search.focus();
+    } else if (e.key === 'Enter' && e.target === search) { e.preventDefault(); if (items[index]) items[index].click(); }
   });
+  panel.addEventListener('focusout', (e) => { if (open && e.relatedTarget && !el.contains(e.relatedTarget)) setOpen(false, false); });
 
   effort.addEventListener('change', () => {
     const p = activeProject(store.get());
     if (p) actions.updateProject(p.id, { effort: effort.value });
   });
 
+  const fmt = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
+
   function paintPanel() {
     const s = store.get();
     const p = activeProject(s);
     if (!p) return;
     const dev = isDev(s);
-    const list = s.models[p.agent];
-    const loading = !!s.modelsLoading[p.agent];
+    const query = search.value.trim();
     items = [];
-    const hadFocus = panel.contains(document.activeElement);
-    const refresh = h('button', {
-      class: 'btn btn--ghost btn--icon btn--sm', type: 'button', disabled: loading,
-      attrs: { role: 'menuitem', 'aria-label': t('model.refresh'), title: t('model.refresh') }, on: { click: () => actions.loadModels(p.agent, { force: true }) },
-    }, icon('refresh'));
-    const head = h('div', { class: 'mp__head' }, h('span', { class: 'mp__title', text: t('model.pick') }),
-      list && !loading ? h('span', { class: 'faint xs', text: list.source === 'live' ? t('model.live') : t('model.builtin') }) : null, h('span', { class: 'grow' }), refresh);
-    const body = [];
-    if (loading && !(list && list.models && list.models.length)) {
-      body.push(h('div', { class: 'mp__state muted', attrs: { role: 'status' } }, h('span', { class: 'spinner' }), t('model.loading')));
-    } else if (list && list.error) {
-      const need = modelsNeedSignIn(list);
-      body.push(h('div', { class: 'mp__state mp__state--error', attrs: { role: 'status' } },
-        h('span', { text: need ? t('model.notSignedIn', { agent: t('agent.' + p.agent) }) : t('model.error', { error: list.error }) }),
-        need ? h('button', { class: 'btn btn--sm btn--primary', type: 'button', text: t('model.signIn'), on: { click: () => { setOpen(false); actions.openLogin(p.agent); } } }) : null));
-    }
-    if (loading && list && list.models && list.models.length) body.push(h('div', { class: 'mp__state muted', attrs: { role: 'status' } }, h('span', { class: 'spinner' }), t('model.loading')));
-    const opts = filterModelsBySource(modelOptions(list, p, dev), s.settings);
-    if (!opts.length && !loading && !(list && list.error)) body.push(h('div', { class: 'mp__state muted', text: t('model.none') }));
-    const groups = groupModelOptions(opts);
-    const showHeads = groups.length > 1 || (groups[0] && groups[0].kind === 'opencode');
     // Estimated usage per model: FlowState's own records of finished turns on this PC (tokens, turns, cost when reported).
     const weekUse = (s.usage && s.usage.models && s.usage.models.week) || {};
     const todayUse = (s.usage && s.usage.models && s.usage.models.today) || {};
-    const fmt = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
-    const useLine = (o) => {
-      const key = p.agent + '|' + (modelToStore(o.id, list) || 'default');
+    const useLine = (agent, stored) => {
+      const key = agent + '|' + (stored || 'default');
       const w = weekUse[key];
       if (!w || !w.turns) return null;
       const d = todayUse[key];
-      const tok = (w.inputTokens || 0) + (w.outputTokens || 0);
-      const parts = [t('model.use.week', { tokens: fmt(tok), turns: w.turns })];
+      const parts = [t('model.use.week', { tokens: fmt((w.inputTokens || 0) + (w.outputTokens || 0)), turns: w.turns })];
       if (d && d.turns) parts.push(t('model.use.today', { tokens: fmt((d.inputTokens || 0) + (d.outputTokens || 0)) }));
       if (w.costUsd) parts.push('USD ' + w.costUsd.toFixed(2));
       return h('span', { class: 'mp__item-use xs faint truncate', text: parts.join(' - ') });
     };
-    const creds = (list && Array.isArray(list.credentials)) ? list.credentials : null;
-    const PLAN = (id) => (creds ? (creds.includes(id) ? t('model.plan.yours') : t('model.plan.none')) : '');
-    const PROVIDERS = { opencode: 'OpenCode Zen - ' + t('model.plan.payg'), 'opencode-go': 'OpenCode Go' + (creds ? ' - ' + PLAN('opencode-go') : ''), anthropic: 'Anthropic', google: 'Google', openai: 'OpenAI', deepseek: 'DeepSeek', openrouter: 'OpenRouter' };
-    for (const g of groups) {
-      if (showHeads && g.group) body.push(h('div', { class: 'mp__group', attrs: { role: 'presentation' }, text: g.provider ? (PROVIDERS[g.provider] || g.provider) : t('model.group.' + g.kind) }));
-      for (const o of g.options) {
+    const row = (agent, o, stored, withAgent) => {
       const b = h('button', {
         class: 'menu__item mp__item' + (o.current ? ' is-current' : ''), type: 'button', disabled: o.disabled, attrs: { role: 'menuitemradio', 'aria-checked': String(o.current), tabindex: '-1' },
-        on: { click: async () => {
-          if (o.disabled) return;
-          setOpen(false);
-          const stored = modelToStore(o.id, list);
-          const needOk = modelNeedsAccept(stored, s.settings);
-          if (needOk && !(await actions.acceptModel(stored, needOk))) return;
-          actions.updateProject(p.id, { model: stored });
-        } },
+        on: { click: () => { setOpen(false); actions.switchTo({ agent, model: stored }); } },
       },
       h('span', { class: 'menu__check', attrs: { 'aria-hidden': 'true' }, text: o.current ? '\u2713' : '' }),
+      withAgent ? agentIcon(agent, { size: 14 }) : null,
       h('span', { class: 'mp__item-main' },
         h('span', { class: 'mp__item-name truncate', text: o.label }),
         o.sub && o.sub !== o.label ? h('span', { class: 'mp__item-id mono truncate', text: o.sub }) : null,
         o.needsKey ? h('span', { class: 'mp__item-need truncate', text: t('model.addKey') }) : null,
-        modelNeedsAccept(modelToStore(o.id, list), s.settings) ? h('span', { class: 'mp__item-need truncate', text: t('accept.model.badge') }) : null,
+        modelNeedsAccept(stored, s.settings) ? h('span', { class: 'mp__item-need truncate', text: t('accept.model.badge') }) : null,
         o.description ? h('span', { class: 'mp__item-desc truncate', text: o.description }) : null,
-        useLine(o)),
+        useLine(agent, stored)),
       o.isDefault ? h('span', { class: 'badge badge--muted mp__badge', text: t('model.recommended') }) : null);
       items.push(b);
-      body.push(b);
+      return b;
+    };
+    const agents = agentsOf(s, p);
+    const optionsFor = (agent) => {
+      const opts = filterModelsBySource(modelOptions(s.models[agent], agent === p.agent ? p : { model: (p.agentModels || {})[agent] || null }, dev), s.settings);
+      return agent === p.agent ? opts : opts.map((o) => ({ ...o, current: false }));
+    };
+    const body = [];
+    if (!query) {
+      const recent = [];
+      for (const r of actions.recentModels ? actions.recentModels() : []) {
+        if (!agents.includes(r.agent) || (r.agent === p.agent && (r.model || null) === (p.model || null)) || recent.length >= MAX_RECENT) continue;
+        const o = optionsFor(r.agent).find((x) => (modelToStore(x.id, s.models[r.agent]) || null) === (r.model || null));
+        if (o && !o.disabled) recent.push(row(r.agent, { ...o, current: false, isDefault: false, description: '' }, r.model || null, true));
       }
+      if (recent.length) body.push(h('div', { class: 'mp__group', attrs: { role: 'presentation' }, text: t('model.recent') }), ...recent);
     }
+    for (const agent of agents) {
+      const list = s.models[agent];
+      const loading = !!s.modelsLoading[agent];
+      const rows = [];
+      if (loading) rows.push(h('div', { class: 'mp__state muted', attrs: { role: 'status' } }, h('span', { class: 'spinner' }), t('model.loading')));
+      else if (list && list.error) {
+        const need = modelsNeedSignIn(list);
+        rows.push(h('div', { class: 'mp__state mp__state--error', attrs: { role: 'status' } },
+          h('span', { text: need ? t('model.notSignedIn', { agent: t('agent.' + agent) }) : t('model.error', { error: list.error }) }),
+          need ? h('button', { class: 'btn btn--sm btn--primary', type: 'button', text: t('model.signIn'), on: { click: () => { setOpen(false); actions.openLogin(agent); } } }) : null));
+      }
+      const all = optionsFor(agent);
+      const opts = query ? filterItems(all, query, (o) => [o.label, o.id, t('agent.' + agent), o.group].join(' ')) : all;
+      if (query && !opts.length) continue;
+      if (!opts.length && !loading && !(list && list.error)) rows.push(h('div', { class: 'mp__state muted', text: t('model.none') }));
+      const groups = groupModelOptions(opts);
+      const creds = list && Array.isArray(list.credentials) ? list.credentials : null;
+      for (const g of groups) {
+        if (g.group && (groups.length > 1 || g.kind === 'opencode')) rows.push(h('div', { class: 'mp__group', attrs: { role: 'presentation' }, text: groupLabel(g.group, creds) }));
+        for (const o of g.options) rows.push(row(agent, o, modelToStore(o.id, list), false));
+      }
+      const signed = s.signedIn && s.signedIn[agent] === false;
+      body.push(h('div', { class: 'mp__agent', attrs: { role: 'presentation' } }, agentIcon(agent, { size: 14 }), h('span', { text: t('agent.' + agent) }),
+        h('span', { class: 'mp__agent-note xs faint', text: agent === p.agent ? t('model.inUse') : signed ? t('model.signInNeeded') : '' })), ...rows);
+    }
+    if (query && !items.length) body.push(h('div', { class: 'mp__state muted', text: t('model.noMatch', { query }) }));
+    const loadingAny = agents.some((x) => s.modelsLoading[x]);
+    const refresh = h('button', {
+      class: 'btn btn--ghost btn--icon btn--sm', type: 'button', disabled: loadingAny,
+      attrs: { 'aria-label': t('model.refresh'), title: t('model.refresh') }, on: { click: () => { for (const x of agents) actions.loadModels(x, { force: true }); } },
+    }, icon('refresh'));
+    title.textContent = t('model.pick');
+    search.placeholder = t('model.search');
+    search.setAttribute('aria-label', t('model.search'));
+    head.replaceChildren(title, h('span', { class: 'grow' }), refresh);
     panel.setAttribute('aria-label', t('model.label'));
+    const chat = s.chats[p.id];
+    if (agents.length > 1 && chat && chat.messages.length) body.push(h('div', { class: 'mp__foot xs faint', text: t('model.handoff') }));
     if (Object.keys(weekUse).length) body.push(h('div', { class: 'mp__use-note xs faint', text: t('model.use.note') }));
-    panel.replaceChildren(head, ...body);
-    if (hadFocus) {
-      const f = items.find((b) => b.getAttribute('aria-checked') === 'true') || panel.querySelector('button:not([disabled])');
-      if (f) f.focus();
-    }
+    const top = panel.scrollTop;
+    listEl.replaceChildren(...body); // the search box stays in place, so it keeps the focus and the text while lists load
+    panel.scrollTop = top;
+    if (index >= items.length) index = items.length - 1;
+    mark();
   }
 
   function render() {
@@ -168,8 +209,11 @@ export function mountModelPicker({ store, actions }) {
     const eff = dev ? t('model.effort') : t('model.speed');
     effort.setAttribute('aria-label', eff);
     effort.title = eff;
-    if (open) paintPanel();
+    if (open) {
+      for (const ag of agentsOf(s, p)) if (!s.models[ag]) actions.loadModels(ag); // an agent detected while the panel is open
+      paintPanel();
+    }
   }
 
-  return { el, effort, render, close: () => setOpen(false, false) };
+  return { el, effort, render, open: () => { if (!btn.disabled) setOpen(true); }, close: () => setOpen(false, false) };
 }

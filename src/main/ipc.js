@@ -245,13 +245,22 @@ export function registerIpc({ ipcMain, getWindow, dialog, settings, projects, ag
         if (!Array.isArray(req.images) || req.images.length > 5 || req.images.some((i) => !isPlain(i) || !isRel(i.rel) || !i.rel.startsWith('.flowstate/attachments/'))) throw new TypeError('invalid images');
       }
       return agents.send({
-        projectId: req.projectId, text: req.text,
+        projectId: req.projectId, text: req.text, interactive: true,
         ...(req.allow !== undefined ? { allow: req.allow } : {}),
         ...(req.unprotect !== undefined ? { unprotect: req.unprotect } : {}),
         ...(req.images !== undefined ? { images: req.images.map((i) => ({ rel: i.rel })) } : {}),
         // `mode` = optional per-turn override; only 'plan' is accepted from the renderer ("Plan first": propose, don't change files)
         ...(req.mode === 'plan' ? { mode: 'plan' } : {}),
       });
+    },
+    [CH.agentAnswer]: (_e, req) => {
+      if (!isPlain(req)) throw new TypeError('request required');
+      need(req.projectId);
+      if (!isStr(req.questionId) || req.questionId.length > 200) throw new TypeError('questionId required');
+      const okText = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
+      if (!Array.isArray(req.answers) || req.answers.length > 6
+        || req.answers.some((a) => !isPlain(a) || !okText(a.question, 600) || !Array.isArray(a.choices) || !a.choices.length || a.choices.length > 13 || a.choices.some((c) => !okText(c, 4000)))) throw new TypeError('invalid answers');
+      return { ok: agents.answer(req.projectId, req.questionId, req.answers.map((a) => ({ question: a.question, choices: [...a.choices] }))) };
     },
     [CH.agentStop]: (_e, id) => { need(id); agents.stop(id); },
     [CH.agentStatus]: (_e, id) => { need(id); return agents.status(id); },

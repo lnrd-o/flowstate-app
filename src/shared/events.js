@@ -33,8 +33,11 @@
 
 export const EVENT_TYPES = Object.freeze([
   'session', 'text-delta', 'text', 'thinking', 'tool-use', 'tool-result', 'file-change', 'permission-request', 'permission-denied',
-  'rate-limit', 'limit', 'todos', 'subagent', 'notice', 'result', 'error',
+  'rate-limit', 'limit', 'todos', 'subagent', 'notice', 'question', 'question-answered', 'result', 'error',
 ]);
+// question { id, questions:[{ question, header, multiSelect, options:[{label, description}] }] } : the agent asks the user (AskUserQuestion);
+// live:true = the CLI is waiting (same id as the first event): the answer goes into the running turn (agent:answer). Without it the UI
+// sends the answers as the next message. question-answered { id, answers:[{question, choices}] } closes it ([] = skipped).
 // notice { key } : main-side system note shown in the chat (i18n key), e.g. 'chat.routeChanged' when a resumed session cannot be reused.
 
 const LIMIT_TEXT = /(usage|rate|message) limit|limit reached|hit your limit|out of (quota|credits|tokens)|quota[_ ](exhausted|exceeded)|insufficient[_ ](balance|quota|credits?)|payment required|resource[_ ]exhausted|rate[_ ]limited|resets? (at|in|on)|try again (at|in|after)/i;
@@ -58,6 +61,7 @@ export function parseResetFromText(text, now = Date.now()) {
 }
 
 const TOOL_KINDS = {
+  ask: /^(askuserquestion|ask_user_question|ask_followup_question|question|ask_user)$/i,
   command: /^(bash|powershell|shell|run_command|command_status|send_command_input|execute_command)$/i,
   edit: /^(edit|multiedit|notebookedit|edit_file|replace_file_content|multi_replace_file_content|sed_file|apply_patch|patch)$/i,
   write: /^(write|write_file|write_to_file|create_file)$/i,
@@ -71,6 +75,26 @@ export function classifyTool(_agent, name) {
   const n = String(name ?? '');
   for (const [kind, re] of Object.entries(TOOL_KINDS)) if (re.test(n)) return kind;
   return 'other';
+}
+
+/**
+ * Questions an agent asks the user through its own "ask" tool (claude AskUserQuestion, opencode question):
+ * input { questions: [{ question, header?, multiSelect|multiple?, options: [{ label, description? }] }] } -> clean, bounded list.
+ * Returns [] when the input has no usable question. A single question may also arrive flat ({ question, options }).
+ */
+export function normalizeQuestions(input) {
+  const raw = Array.isArray(input?.questions) ? input.questions : (typeof input?.question === 'string' ? [input] : []);
+  const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const out = [];
+  for (const q of raw.slice(0, 6)) {
+    const question = str(q?.question, 600);
+    if (!question) continue;
+    const options = (Array.isArray(q.options) ? q.options : []).slice(0, 12)
+      .map((o) => (typeof o === 'string' ? { label: str(o, 200), description: '' } : { label: str(o?.label, 200), description: str(o?.description, 400) }))
+      .filter((o) => o.label);
+    out.push({ question, header: str(q.header, 40), multiSelect: !!(q.multiSelect ?? q.multiple), options });
+  }
+  return out;
 }
 
 /** Candidate file paths in a tool's input (claude: file_path; agy: Path / TargetFile / AbsolutePath ...). */
@@ -119,7 +143,10 @@ export function normalizeClaude(j) {
       else if (c.type === 'thinking' && c.thinking) out.push({ type: 'thinking', text: c.thinking });
       else if (c.type === 'tool_use') {
         out.push({ type: 'tool-use', id: c.id, name: c.name, kind: classifyTool('claude', c.name), input: c.input });
-        if (c.name === 'TodoWrite' && Array.isArray(c.input?.todos)) {
+        if (classifyTool('claude', c.name) === 'ask') {
+          const questions = normalizeQuestions(c.input);
+          if (questions.length) out.push({ type: 'question', id: c.id, questions });
+        } else if (c.name === 'TodoWrite' && Array.isArray(c.input?.todos)) {
           out.push({
             type: 'todos',
             items: c.input.todos.filter((t) => t && typeof t.content === 'string').slice(0, 100)
@@ -290,6 +317,10 @@ export function createOpencodeNormalizer() {
         const id = p.callID ?? p.id;
         const kind = classifyTool('opencode', p.tool);
         out.push({ type: 'tool-use', id, name: p.tool, kind, input: st.input });
+        if (kind === 'ask') {
+          const questions = normalizeQuestions(st.input);
+          if (questions.length) out.push({ type: 'question', id, questions });
+        }
         if (p.tool === 'todowrite' && Array.isArray(st.input?.todos)) {
           out.push({
             type: 'todos',
