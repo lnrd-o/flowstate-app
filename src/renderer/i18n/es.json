@@ -458,7 +458,8 @@
     "changesSimple": "{count} archivos cambiados hasta ahora",
     "cleanSimple": "Todav\u00eda no hay cambios",
     "context": "Contexto",
-    "terminal": "Terminal"
+    "terminal": "Terminal",
+    "embedded": "Embedded"
   },
   "errors": {
     "generic": "Algo sali\u00f3 mal.",
@@ -2020,5 +2021,86 @@
     "planTitle": "Solo planear: {agent} puede leer pero no cambia nada.",
     "all": "Acepta todo",
     "allTitle": "Todo se acepta sin preguntar (las acciones protegidas, como borrar o instalar, siguen pidiendo OK en Claude)."
+  },
+  "embedded": {
+    "setting": "Modo Embedded (Arduino y PlatformIO)",
+    "settingHint": "A\u00f1ade una pesta\u00f1a Embedded para compilar y subir firmware, ver el compilador, el enlazador y la memoria, leer el monitor serie y corregir errores con IA.",
+    "looking": "Buscando proyectos de firmware...",
+    "install": "C\u00f3mo instalarlo",
+    "ide1": "Arduino IDE 1 est\u00e1 instalado, pero no se puede controlar desde aqu\u00ed. Instala Arduino CLI para compilar sketches.",
+    "none": "Aqu\u00ed no hay ning\u00fan proyecto de firmware",
+    "noneHint": "Abre una carpeta con un archivo platformio.ini o un sketch de Arduino.",
+    "create": "Crear uno con IA",
+    "createPrompt": "Crea un proyecto de firmware PlatformIO en esta carpeta. Mi placa es: ",
+    "target": "Proyecto",
+    "board": "Placa",
+    "port": "Puerto",
+    "noPorts": "Ninguna placa conectada",
+    "notConnected": "no conectado",
+    "findPorts": "Buscar puertos otra vez",
+    "build": "Compilar",
+    "upload": "Subir",
+    "uploadTitle": "Compilar y grabar el firmware en la placa",
+    "clean": "Limpiar",
+    "stop": "Detener",
+    "stages": "Etapas de la compilaci\u00f3n",
+    "stage": {
+      "compile": "Compilar",
+      "link": "Enlazar",
+      "image": "Imagen",
+      "upload": "Subir"
+    },
+    "state": {
+      "idle": "en espera",
+      "running": "en curso",
+      "done": "hecho",
+      "error": "con error"
+    },
+    "done": "Terminado",
+    "failed": "Con errores",
+    "stopped": "Detenido",
+    "memory": "Memoria",
+    "flash": "Flash",
+    "problems": "Errores: {errors}, avisos: {warnings}",
+    "toolchain": "Compilador y enlazador",
+    "compiler": "Compilador",
+    "linker": "Enlazador",
+    "scripts": "Scripts del enlazador",
+    "libs": "Bibliotecas",
+    "gc": "c\u00f3digo sin usar eliminado",
+    "compileCmd": "Comando de compilaci\u00f3n",
+    "linkCmd": "Comando de enlazado",
+    "output": "Salida",
+    "noOutput": "Compila para ver la salida aqu\u00ed.",
+    "serial": "Monitor serie",
+    "noSerial": "Abre el monitor para ver lo que env\u00eda la placa.",
+    "serialSend": "Enviar a la placa (Intro)",
+    "baud": "Velocidad",
+    "monitorStart": "Abrir monitor",
+    "monitorStop": "Cerrar monitor",
+    "fixed": "El firmware vuelve a compilar.",
+    "gaveUp": "Sigue fallando despu\u00e9s de {n} intentos. Revisa los errores antes de volver a intentarlo.",
+    "ai": {
+      "fix": "Corregir con IA",
+      "explain": "Explicar esta compilaci\u00f3n",
+      "memory": "Reducir memoria",
+      "serial": "Explicar con IA",
+      "retry": "Compilar otra vez tras cada correcci\u00f3n (hasta {n} intentos)",
+      "round": "Corrigiendo con IA: intento {n} de {max}",
+      "cancel": "Parar despu\u00e9s de este"
+    },
+    "palette": {
+      "open": "Embedded: abrir",
+      "build": "Embedded: compilar",
+      "upload": "Embedded: subir a la placa"
+    },
+    "err": {
+      "busy": "Ya hay una compilaci\u00f3n en curso.",
+      "no-tool": "La herramienta de este proyecto no est\u00e1 instalada.",
+      "no-board": "Elige primero una placa.",
+      "no-port": "Elige primero un puerto.",
+      "start-failed": "No se pudo abrir el monitor serie. {error}",
+      "failed": "No se pudo iniciar. {error}"
+    }
   }
 }

@@ -17,6 +17,7 @@ import { h } from './lib/dom.js';
 import { readStore, writeStore } from './lib/storage.js';
 import { mountRail, mountSidebar } from './components/sidebar.js';
 import { mountMain } from './components/main.js';
+import { sendBlockReason } from './components/composer.js';
 import { mountBanners } from './components/banners.js';
 import { mountArtifacts, COLLAPSED_KEY } from './components/artifacts.js';
 import { openSettingsDialog } from './components/settings-dialog.js';
@@ -505,6 +506,24 @@ const actions = {
     } catch {
       toast(t('errors.saveFailed'), 'error');
     }
+  },
+  /** Send a message made by a panel button, with the same checks as the composer (agent ready, not working, pay-as-you-go model accepted). -> Promise<boolean> sent */
+  async sendChecked(text) {
+    const s = store.get();
+    const p = activeProject(s);
+    if (!p || (s.chats[p.id] && s.chats[p.id].running)) return false;
+    const block = sendBlockReason(p, s.health, s.signedIn, s.settings);
+    if (block) { toast(t(block.key, block.vars), 'warn'); return false; }
+    const needOk = modelNeedsAccept(p.model, s.settings);
+    if (needOk && !(await actions.acceptModel(p.model, needOk))) return false;
+    actions.send(text);
+    return true;
+  },
+  /** Command palette: open the Embedded tab and run build / upload (action null = only open). */
+  openEmbedded(action) {
+    store.set({ artifactsTab: 'embedded', artifactsCollapsed: false });
+    writeStore(COLLAPSED_KEY, '0');
+    if (action && ui.artifacts) ui.artifacts.embedded.run(action);
   },
   /** opts.allow: optional per-turn narrow permission rules [{tool, pattern}] (claude only; never persisted). */
   async send(text, opts) {

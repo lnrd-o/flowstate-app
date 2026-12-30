@@ -109,7 +109,7 @@ if (!app.requestSingleInstanceLock()) {
     ipc = registerIpc({
       ipcMain, dialog, settings, projects, agents, git, health: poller,
       prompts, files, dashboards, prereq, auth, remote, history, methodologies, recorder, runner,
-      login, windowCtl, getWindow: () => win, onSettings: applyLogin, services,
+      login, windowCtl, getWindow: () => win, onSettings: (s) => { applyLogin(s); if (!s.embedded) services.embedded?.stopAll(); }, services,
     });
 
     session.defaultSession.webRequest.onHeadersReceived((details, cb) => {

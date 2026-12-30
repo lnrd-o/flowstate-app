@@ -27,6 +27,8 @@ export function defaultSettings(locale = 'en') {
     autoUpdate: true,
     // Install a downloaded update by itself when nothing is running (15 s countdown with Cancel / Update now).
     autoInstallUpdates: true,
+    // Embedded panel (Arduino / PlatformIO: build, upload, serial monitor). Off: the tab is hidden and nothing of it runs.
+    embedded: false,
     // DeepSeek usage/models panel (the API key itself is NOT a setting: it lives encrypted via svc/deepseek.js)
     deepseekEnabled: false,
     // Per-source switches (claude / agy / opencode / deepseek). deepseekEnabled is kept in sync with agentsEnabled.deepseek.
@@ -69,6 +71,7 @@ const TYPES = {
   acceptAllPayg: (v) => typeof v === 'boolean',
   autoUpdate: (v) => typeof v === 'boolean',
   autoInstallUpdates: (v) => typeof v === 'boolean',
+  embedded: (v) => typeof v === 'boolean',
   deepseekEnabled: (v) => typeof v === 'boolean',
   agentsEnabled: (v) => isAgentsEnabled(v),
 };

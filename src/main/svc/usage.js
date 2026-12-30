@@ -89,7 +89,7 @@ export function parseUsageText(text, now = Date.now()) {
   const out = {};
   let section = null;
   for (const line of String(text ?? '').split(/\r?\n/)) {
-    const mw = /^\s*Current week \((?!all models)([^)]+?)(?:\s+only)?\):\s*(\d{1,3}(?:\.\d+)?)%\s*used(?:\s*[^\w\s]\s*resets\s+(.+?))?\s*$/i.exec(line);
+    const mw = /^\s*Current week \((?!all models)([^)]+?)(?:\s+only)?\):\s*(\d{1,3}(?:\.\d+)?)%\s*used(?:\s*[^\w\s].*?\bresets\s+(.+?))?\s*$/i.exec(line);
     if (mw) {
       const resetsAt = mw[3] ? parseResetsAt(mw[3], now) : null;
       if (resetsAt != null) {
@@ -106,7 +106,7 @@ export function parseUsageText(text, now = Date.now()) {
         mt[2].split(/,\s*/).map((x) => { const q = /^(.+?)\s+(\d{1,3})%$/.exec(x.trim()); return q ? { name: q[1], pct: Number(q[2]) } : null; }).filter(Boolean);
       continue;
     }
-    const m =/^\s*Current (session|week \(all models\)):\s*(\d{1,3}(?:\.\d+)?)%\s*used(?:\s*[^\w\s]\s*resets\s+(.+?))?\s*$/i.exec(line);
+    const m =/^\s*Current (session|week \(all models\)):\s*(\d{1,3}(?:\.\d+)?)%\s*used(?:\s*[^\w\s].*?\bresets\s+(.+?))?\s*$/i.exec(line);
     if (!m) continue;
     const utilization = Math.min(1, Number(m[2]) / 100);
     const resetsAt = m[3] ? parseResetsAt(m[3], now) : null;

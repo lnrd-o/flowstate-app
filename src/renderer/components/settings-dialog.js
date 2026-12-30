@@ -150,6 +150,12 @@ export function openSettingsDialog({ store, actions, onWalkthrough }) {
       h('label', { class: 'toggle', for: 'set-devmode' }, devBox, h('span', { class: 'toggle__track' }), h('span', { class: 'strong', text: t('devmode.title') })),
       h('div', { class: 'field__hint', text: t('devmode.hint') }));
 
+    const emb = h('input', { type: 'checkbox', id: 'set-embedded', checked: s.embedded === true });
+    emb.addEventListener('change', () => actions.updateSettings({ embedded: emb.checked }));
+    const embRow = h('div', { class: 'field settings-dev' },
+      h('label', { class: 'toggle', for: 'set-embedded' }, emb, h('span', { class: 'toggle__track' }), h('span', { class: 'strong', text: t('embedded.setting') })),
+      h('div', { class: 'field__hint', text: t('embedded.settingHint') }));
+
     const notif = h('input', { type: 'checkbox', id: 'set-notifications', checked: s.notifications !== false });
     notif.addEventListener('change', () => actions.updateSettings({ notifications: notif.checked }));
     const upd = h('input', { type: 'checkbox', id: 'set-autoupdate', checked: s.autoUpdate !== false });
@@ -207,6 +213,7 @@ export function openSettingsDialog({ store, actions, onWalkthrough }) {
         field(t('settings.language'), lang),
         field(t('settings.theme'), theme)),
       devRow,
+      embRow,
       field(t('settings.codeTheme'), code),
       h('div', { class: 'settings-preview-wrap', attrs: { 'aria-label': t('settings.codeTheme') } }, preview),
       sourcesSection(),

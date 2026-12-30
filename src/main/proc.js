@@ -6,11 +6,11 @@ import { spawnEnv } from './platform.js';
  * Resolves {code, error?} (never rejects). onLine(text, stream) is called for each non-empty output line.
  * The child handle is exposed through opts.onChild so callers can kill it.
  */
-export function streamProcess(cmd, args, { spawn = nodeSpawn, cwd, env, onLine, onChild } = {}) {
+export function streamProcess(cmd, args, { spawn = nodeSpawn, cwd, env, onLine, onChild, detached = false } = {}) {
   return new Promise((resolve) => {
     let child;
     try {
-      child = spawn(cmd, args, { cwd, env: env ?? spawnEnv(), shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawn(cmd, args, { cwd, env: env ?? spawnEnv(), shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], ...(detached ? { detached: true } : {}) });
     } catch (e) {
       resolve({ code: -1, error: String(e?.message ?? e) });
       return;

@@ -458,7 +458,8 @@
     "changesSimple": "{count} files changed so far",
     "cleanSimple": "No changes yet",
     "context": "Context",
-    "terminal": "Terminal"
+    "terminal": "Terminal",
+    "embedded": "Embedded"
   },
   "errors": {
     "generic": "Something went wrong.",
@@ -2020,5 +2021,86 @@
     "planTitle": "Plan only: {agent} can read but changes nothing.",
     "all": "Accepts all",
     "allTitle": "Everything is accepted without asking (protected actions such as deleting or installing still ask for Claude)."
+  },
+  "embedded": {
+    "setting": "Embedded mode (Arduino and PlatformIO)",
+    "settingHint": "Adds an Embedded tab to build and upload firmware, see the compiler, linker and memory use, read the serial monitor and fix errors with AI.",
+    "looking": "Looking for firmware projects...",
+    "install": "How to install",
+    "ide1": "Arduino IDE 1 is installed, but it cannot be driven from here. Install Arduino CLI to build sketches.",
+    "none": "No firmware project here",
+    "noneHint": "Open a folder with a platformio.ini file or an Arduino sketch.",
+    "create": "Create one with AI",
+    "createPrompt": "Create a PlatformIO firmware project in this folder. My board is: ",
+    "target": "Project",
+    "board": "Board",
+    "port": "Port",
+    "noPorts": "No board connected",
+    "notConnected": "not connected",
+    "findPorts": "Look for ports again",
+    "build": "Build",
+    "upload": "Upload",
+    "uploadTitle": "Build and write the firmware to the board",
+    "clean": "Clean",
+    "stop": "Stop",
+    "stages": "Build stages",
+    "stage": {
+      "compile": "Compile",
+      "link": "Link",
+      "image": "Image",
+      "upload": "Upload"
+    },
+    "state": {
+      "idle": "waiting",
+      "running": "in progress",
+      "done": "done",
+      "error": "failed"
+    },
+    "done": "Finished",
+    "failed": "Failed",
+    "stopped": "Stopped",
+    "memory": "Memory",
+    "flash": "Flash",
+    "problems": "Errors: {errors}, warnings: {warnings}",
+    "toolchain": "Compiler and linker",
+    "compiler": "Compiler",
+    "linker": "Linker",
+    "scripts": "Linker scripts",
+    "libs": "Libraries",
+    "gc": "unused code removed",
+    "compileCmd": "Compile command",
+    "linkCmd": "Link command",
+    "output": "Output",
+    "noOutput": "Build to see the output here.",
+    "serial": "Serial monitor",
+    "noSerial": "Open the monitor to see what the board sends.",
+    "serialSend": "Send to the board (Enter)",
+    "baud": "Speed",
+    "monitorStart": "Open monitor",
+    "monitorStop": "Close monitor",
+    "fixed": "The firmware builds again.",
+    "gaveUp": "Still failing after {n} attempts. Look at the errors before trying again.",
+    "ai": {
+      "fix": "Fix with AI",
+      "explain": "Explain this build",
+      "memory": "Reduce memory",
+      "serial": "Explain with AI",
+      "retry": "Build again after each fix (up to {n} attempts)",
+      "round": "Fixing with AI: attempt {n} of {max}",
+      "cancel": "Stop after this"
+    },
+    "palette": {
+      "open": "Embedded: open",
+      "build": "Embedded: build",
+      "upload": "Embedded: upload to the board"
+    },
+    "err": {
+      "busy": "A build is already running.",
+      "no-tool": "The tool for this project is not installed.",
+      "no-board": "Choose a board first.",
+      "no-port": "Choose a port first.",
+      "start-failed": "Could not open the serial monitor. {error}",
+      "failed": "Could not start. {error}"
+    }
   }
 }

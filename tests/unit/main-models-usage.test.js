@@ -203,3 +203,12 @@ test('parseUsageText: per-model weekly windows and activity summary', async () =
   assert.deepEqual(r.activity.last24h, { requests: 1778, sessions: 58, topSubagents: [{ name: 'general-purpose', pct: 68 }] });
   assert.equal(r.activity.last7d.sessions, 63);
 });
+
+test('parseUsageText: Claude Code 2.1.358 puts the elapsed time between "used" and "resets"', () => {
+  const now = Date.parse('2026-12-30T10:00:00Z');
+  const r = parseUsageText('Current session: 12% used \u00b7 1h 14m of 5h \u00b7 resets Dec 30, 6:40am (America/Mexico_City)\nCurrent week (all models): 23% used \u00b7 day 7 of 7 \u00b7 resets Dec 30, 6am (America/Mexico_City)\nCurrent week (Fable): 5% used \u00b7 day 7 of 7 \u00b7 resets Dec 30, 6am (America/Mexico_City)', now);
+  assert.equal(r.five_hour.utilization, 0.12);
+  assert.equal(r.five_hour.resetsAt, Date.parse('2026-12-30T12:40:00Z'));
+  assert.equal(r.seven_day.utilization, 0.23);
+  assert.equal(r.models.Fable.utilization, 0.05);
+});

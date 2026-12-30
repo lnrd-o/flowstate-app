@@ -98,6 +98,7 @@ const ICONS = {
   fileText: [['path', { d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' }], ['path', { d: 'M14 2v6h6M8 13h8M8 17h5' }]],
   globe: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18' }]],
   chart: [['path', { d: 'M4 20V4M4 20h16' }], ['path', { d: 'M8 16v-4M12 16V8M16 16v-6' }]],
+  cpu: [['rect', { x: 6, y: 6, width: 12, height: 12, rx: 2 }], ['path', { d: 'M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4' }]],
   zap: [['path', { d: 'M13 2 4 14h7l-1 8 9-12h-7z' }]],
 };
 

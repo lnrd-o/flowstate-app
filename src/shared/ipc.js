@@ -156,6 +156,15 @@ export const CH = Object.freeze({
   termInput: 'term:input',                     // (projectId, data:string) -> boolean
   termResize: 'term:resize',                   // (projectId, cols, rows) -> boolean
   termStop: 'term:stop',                       // (projectId) -> {ok}
+  embInfo: 'emb:info',                         // (projectId) -> {tools, targets, build, log, monitor}   firmware projects and tools (svc/embedded.js); all emb:* need settings.embedded
+  embPorts: 'emb:ports',                       // (projectId) -> [{port, name, fqbn}]
+  embBoards: 'emb:boards',                     // (projectId) -> [{name, fqbn}]   boards of the installed Arduino cores
+  embStart: 'emb:start',                       // (projectId, {action:'build'|'upload'|'clean', targetId, port?, fqbn?}) -> {ok} | {ok:false, error}
+  embStop: 'emb:stop',                         // (projectId) -> {ok}
+  embMonitorStart: 'emb:monitor-start',        // (projectId, {targetId, port, baud}) -> {ok} | {ok:false, error}
+  embMonitorInput: 'emb:monitor-input',        // (projectId, text) -> {ok}
+  embMonitorStop: 'emb:monitor-stop',          // (projectId) -> {ok}
+  evEmbedded: 'ev:embedded',                   // {projectId, kind:'state'|'log'|'done'|'serial'|'monitor', build?, lines?, text?, monitor?}
   evTerm: 'ev:term',                           // {projectId, kind:'data'|'exit', data?, code?}
   evUsage: 'ev:usage',                       // UsageSnapshot (throttled to 1 per second)
   evTasks: 'ev:tasks',                       // TasksSnapshot (throttled to 2 per second)
@@ -254,6 +263,7 @@ export const API_SHAPE = Object.freeze({
   git: ['status', 'undoTurn'],
   versions: ['list', 'save', 'compare', 'restore', 'branch'],
   term: ['start', 'input', 'resize', 'stop'],
+  embedded: ['info', 'ports', 'boards', 'start', 'stop', 'monitorStart', 'monitorInput', 'monitorStop'],
   workflow: ['compareSheet', 'exportPdf'],
   schedule: ['list', 'save', 'remove', 'runNow'],
   update: ['status', 'check', 'install', 'cancel'],
@@ -278,5 +288,5 @@ export const API_SHAPE = Object.freeze({
   attachments: ['save', 'read'],
   app: ['info', 'ready', 'flushed'],
   subscriptions: ['onAgentEvent', 'onHealth', 'onFiles', 'onDashboard', 'onInstall', 'onRemote', 'onMethod', 'onLogin', 'onWindow',
-    'onUsage', 'onTasks', 'onMenu', 'onBeforeQuit', 'onWorkflow', 'onSchedule', 'onUpdate', 'onTerm'],
+    'onUsage', 'onTasks', 'onMenu', 'onBeforeQuit', 'onWorkflow', 'onSchedule', 'onUpdate', 'onTerm', 'onEmbedded'],
 });

@@ -194,6 +194,8 @@ export function createMockApi() {
       undoTurn: async () => ({ ok: true, message: 'Reverted 1 commit' }),
     },
     versions: mockVersions(),
+    embedded: { info: async () => ({ tools: { platformio: null, arduino: null, arduinoIde1: null }, targets: [], build: null, log: [], monitor: null }), ports: async () => [], boards: async () => [], start: async () => ({ ok: false, error: 'no-tool' }), stop: async () => ({ ok: true }), monitorStart: async () => ({ ok: false, error: 'no-tool' }), monitorInput: async () => ({ ok: false }), monitorStop: async () => ({ ok: true }) },
+    onEmbedded: () => () => {},
     workflow: {
       compareSheet: async (_id, rel) => ({ ok: true, path: rel, from: 'HEAD~1', to: 'HEAD', created: false, deleted: false, sheets: [{ name: 'Sheet1', status: 'changed', beforeRows: 3, afterRows: 4, truncated: false, changes: [{ cell: 'B2', r: 1, c: 1, before: '100', after: '150', kind: 'changed' }, { cell: 'A4', r: 3, c: 0, before: '', after: 'mar', kind: 'added' }] }] }),
       exportPdf: async (_id, o) => ({ ok: true, rel: 'outputs/' + String((o && o.title) || 'report').replace(/W+/g, '_') + '.pdf' }),

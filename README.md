@@ -59,6 +59,9 @@ terminal launching, process-group kill) is unit-tested with injected platform da
   - **Ask about this file** from the file viewer: explain, find errors, make charts, summarize.
   - **Notifications** when a turn finishes or needs approval while FlowState is in the background.
   - **Scheduled tasks:** run a request or a recipe on a timer (every hour, every day, some weekdays).
+- **Embedded mode (Settings, off by default):** finds PlatformIO projects and Arduino sketches in the project folder, builds and uploads them,
+  shows the build stages, compiler, linker, memory use, errors and serial monitor, and fixes build errors with AI (builds again after each fix, up to 3
+  times; it never uploads by itself). Needs PlatformIO or Arduino CLI installed. Building runs the project's own build scripts.
 - **Auto-update:** installed builds download new versions from GitHub Releases in the background and offer "Restart to update".
 - **Project folders:** new projects get `data/` + `outputs/` (`datos/` + `salidas/` in Spanish); code stays in the root.
 - **Safety:** "Always ask" protections stay on even in Auto-accept (sensitive files, deleting, installing, network commands, git remote, outside the project).

@@ -24,6 +24,7 @@ export function paletteItems({ store, actions }) {
     const info = s.threads && s.threads[p.id];
     for (const x of (info && info.threads) || []) if (x.id !== info.active) out.push({ group: 'chat', icon: 'message', label: x.main ? t('threads.main') : x.title, run: () => actions.switchThread(p.id, x.id) });
   }
+  if (p && s.settings.embedded === true) for (const [a, key] of [[null, 'open'], ['build', 'build'], ['upload', 'upload']]) out.push({ group: 'command', icon: 'cpu', label: t('embedded.palette.' + key), run: () => actions.openEmbedded(a) });
   for (const it of flattenMenu()) {
     if (it.dynamic || it.devOnly || it.id === 'view.palette' || /^edit\.(undo|redo|cut|copy|paste|selectAll)$/.test(it.id)) continue;
     const theme = it.id.startsWith('view.theme.');

@@ -12,17 +12,19 @@ import { mountActivityTab } from './activity-tab.js';
 import { mountVersionsTab } from './versions-tab.js';
 import { mountTerminalTab } from './terminal-tab.js';
 import { mountContextTab } from './context-tab.js';
+import { mountEmbeddedTab } from './embedded-tab.js';
 
 export const WIDTH_KEY = 'flowstate.artifactsWidth';
 export const COLLAPSED_KEY = 'flowstate.artifactsCollapsed';
-const TABS = ['preview', 'files', 'context', 'terminal', 'activity', 'dashboard', 'versions', 'git'];
+const TABS = ['preview', 'files', 'context', 'terminal', 'embedded', 'activity', 'dashboard', 'versions', 'git'];
 // Tabs are icon-only (the name shows on hover / to screen readers).
-const TAB_ICONS = { preview: 'fileText', files: 'folder', context: 'layers', terminal: 'terminal', activity: 'zap', dashboard: 'chart', versions: 'branch', git: 'git' };
+const TAB_ICONS = { preview: 'fileText', files: 'folder', context: 'layers', terminal: 'terminal', embedded: 'cpu', activity: 'zap', dashboard: 'chart', versions: 'branch', git: 'git' };
 
-/** Tabs shown for a mode: Simple hides the technical Activity tab. Pure. */
-export function tabsFor(dev) {
-  return dev ? TABS : TABS.filter((id) => id !== 'activity');
+/** Tabs shown for a mode: Simple hides the technical Activity tab; Embedded only when it is on in Settings. Pure. */
+export function tabsFor(dev, embedded = false) {
+  return TABS.filter((id) => (dev || id !== 'activity') && (embedded || id !== 'embedded'));
 }
+const tabsOf = (s) => tabsFor(isDev(s), s.settings.embedded === true);
 
 /** Clamp the artifacts width to [min, 60% of viewport]. Pure. */
 export function clampWidth(w, min, viewport) {
@@ -95,7 +97,7 @@ export function mountArtifacts({ aside, splitter, app, store, api, actions }) {
     const p = activeProject(s);
     const dashRunning = !!(p && s.dashboard[p.id] && s.dashboard[p.id].running);
     const agentRunning = !!(p && s.chats[p.id] && s.chats[p.id].running);
-    for (const id of tabsFor(isDev(s))) {
+    for (const id of tabsOf(s)) {
       const on = s.artifactsTab === id;
       const tabName = t(id === 'git' && !isDev(s) ? 'artifacts.gitSimple' : 'artifacts.' + id);
       const b = h('button', {
@@ -122,7 +124,7 @@ export function mountArtifacts({ aside, splitter, app, store, api, actions }) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
     e.preventDefault();
     const s = store.get();
-    const tabs = tabsFor(isDev(s));
+    const tabs = tabsOf(s);
     const i = tabs.indexOf(s.artifactsTab);
     const next = e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1]
       : tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
@@ -173,6 +175,7 @@ export function mountArtifacts({ aside, splitter, app, store, api, actions }) {
   const activityTab = mountActivityTab(panels.activity, { store, actions });
   const versionsTab = mountVersionsTab(panels.versions, { store, api, actions });
   const terminalTab = mountTerminalTab(panels.terminal, { store, api });
+  const embeddedTab = mountEmbeddedTab(panels.embedded, { store, api, actions });
   const contextTab = mountContextTab(panels.context, { store, api, actions });
 
   function syncPreview() {
@@ -191,11 +194,11 @@ export function mountArtifacts({ aside, splitter, app, store, api, actions }) {
     const s = store.get();
     const p = activeProject(s);
     const dash = p && s.dashboard[p.id];
-    const signature = JSON.stringify([isDev(s), s.artifactsTab, p && p.id, p && s.git[p.id], dash && [dash.running, dash.url], !!(p && s.chats[p.id] && s.chats[p.id].running)]) + t('artifacts.title');
+    const signature = JSON.stringify([isDev(s), s.settings.embedded === true, s.artifactsTab, p && p.id, p && s.git[p.id], dash && [dash.running, dash.url], !!(p && s.chats[p.id] && s.chats[p.id].running)]) + t('artifacts.title');
     if (signature !== sig) {
       sig = signature;
       renderTabs(s);
-      for (const id of TABS) panels[id].hidden = id !== s.artifactsTab || !tabsFor(isDev(s)).includes(id);
+      for (const id of TABS) panels[id].hidden = id !== s.artifactsTab || !tabsOf(s).includes(id);
       if (s.artifactsTab === 'git') {
         panels.git.replaceChildren(p ? renderGit(s, p) : h('div', { class: 'empty-state' },
           h('div', { class: 'empty-state__title', text: t('files.noProject') })));
@@ -206,20 +209,21 @@ export function mountArtifacts({ aside, splitter, app, store, api, actions }) {
       if (s.artifactsTab === 'versions') versionsTab.render();
       if (s.artifactsTab === 'terminal') terminalTab.render();
       if (s.artifactsTab === 'context') contextTab.render();
+      if (s.artifactsTab === 'embedded' && s.settings.embedded === true) embeddedTab.render();
     }
     if (s.artifactsTab === 'preview') syncPreview();
   }
   store.subscribe((s, prev) => {
     if (s.artifactsTab !== prev.artifactsTab || s.activeProjectId !== prev.activeProjectId || s.git !== prev.git
-      || s.dashboard !== prev.dashboard || s.projects !== prev.projects || s.settings.developerMode !== prev.settings.developerMode) render();
-    if (!isDev(s) && s.artifactsTab === 'activity') store.set({ artifactsTab: 'preview' });
+      || s.dashboard !== prev.dashboard || s.projects !== prev.projects || s.settings.developerMode !== prev.settings.developerMode || s.settings.embedded !== prev.settings.embedded) render();
+    if (!tabsOf(s).includes(s.artifactsTab)) store.set({ artifactsTab: 'preview' });
     if (s.dashboard !== prev.dashboard && s.artifactsTab === 'dashboard') dashTab.render();
     if (s.chats !== prev.chats && s.artifactsTab === 'preview') syncPreview();
     if (s.chats !== prev.chats && agentRunning(s) !== agentRunning(prev)) render();
   });
   render();
   return {
-    update() { sig = ''; render(); previewViewer.update(); filesTab.update(); dashTab.update(); activityTab.update(); versionsTab.update(); },
+    update() { sig = ''; render(); previewViewer.update(); filesTab.update(); dashTab.update(); activityTab.update(); versionsTab.update(); embeddedTab.update(); },
     openFile(rel) { filesTab.render(); filesTab.openPath(rel); },
     applyWidth(w) { setWidth(w, false); },
     onFiles(evt) {
@@ -228,6 +232,7 @@ export function mountArtifacts({ aside, splitter, app, store, api, actions }) {
       if (p && evt && evt.projectId === p.id && previewViewer.current()) previewViewer.refresh();
     },
     dashboard: dashTab,
+    embedded: embeddedTab,
     versions: versionsTab,
   };
 }

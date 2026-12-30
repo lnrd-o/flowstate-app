@@ -1,0 +1,48 @@
+/* Embedded tab: build stages, memory, toolchain, problems, output, serial monitor */
+.emb { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); overflow: auto; }
+.emb[hidden] { display: none; }
+.emb__main { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.emb__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-2); }
+.emb__field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.emb__field .select, .emb__field .input { width: 100%; min-width: 0; }
+.emb__port { display: flex; gap: 4px; min-width: 0; }
+.emb__row, .emb__ai { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.emb__tools { display: flex; flex-direction: column; gap: 4px; }
+.emb__tool { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); min-width: 0; }
+.emb__tool > span:nth-of-type(1) { flex: 0 0 auto; }
+.emb__tool .icon, .emb__stage .icon { width: 14px; height: 14px; flex: 0 0 auto; }
+.emb__ok { color: var(--green-text); }
+.emb__stages { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.emb__stage { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); font-size: var(--fs-sm); }
+.emb__stage.is-idle { opacity: .65; }
+.emb__stage.is-running { border-color: var(--border-strong); background: var(--bg-active); }
+.emb__stage.is-done { color: var(--green-text); background: var(--green-soft); }
+.emb__stage.is-error { color: var(--red-text); background: var(--red-soft); }
+.emb__result { font-size: var(--fs-sm); font-weight: 600; }
+.emb__result.is-ok { color: var(--green-text); }
+.emb__result.is-bad { color: var(--red-text); }
+.emb__fixing { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.emb__fixing .btn { margin-left: auto; }
+.emb__sec { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.emb__bar { height: 6px; margin-top: 4px; border-radius: var(--radius-pill); background: var(--bg-active); overflow: hidden; }
+.emb__fill { display: block; height: 100%; }
+.emb__fill--green { background: var(--green); }
+.emb__fill--amber { background: var(--amber); }
+.emb__fill--red { background: var(--red); }
+.emb__kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--space-2); }
+.emb__kv > :last-child { overflow-wrap: anywhere; }
+.emb__cmd pre { max-height: 180px; margin: var(--space-2) 0 0; padding: var(--space-2); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); border-radius: var(--radius-sm); }
+.emb__cmd summary, .emb__box summary { cursor: pointer; }
+.emb__problems { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 260px; overflow: auto; }
+.emb__problems li { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-left: var(--space-2); border-left: 3px solid var(--amber); overflow-wrap: anywhere; }
+.emb__problems li.is-error { border-left-color: var(--red); }
+.emb__problems .link-btn { padding: 0; border: 0; background: none; color: var(--blue-text); text-align: left; text-decoration: underline; cursor: pointer; overflow-wrap: anywhere; }
+.emb__box { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); }
+.emb__box[hidden] { display: none; }
+.emb__box summary { font-size: var(--fs-sm); font-weight: 600; }
+.emb__box .emb__row { margin-top: var(--space-2); }
+.emb__box > .input { width: 100%; margin-top: var(--space-2); }
+.emb__box > .input[hidden] { display: none; }
+.emb__log { height: 220px; margin: var(--space-2) 0 0; padding: var(--space-2); overflow: auto; font-size: var(--fs-xs); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); border-radius: var(--radius-sm); }
+/* the side panel can have nine icon tabs: let them share the width instead of pushing the last ones out */
+.artifacts__header .pill-tab--icon { flex: 1 1 0; min-width: 24px; padding: 6px 2px; }
