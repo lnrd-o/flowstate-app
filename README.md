@@ -62,6 +62,9 @@ terminal launching, process-group kill) is unit-tested with injected platform da
 - **Embedded mode (Settings, off by default):** finds PlatformIO projects and Arduino sketches in the project folder, builds and uploads them,
   shows the build stages, compiler, linker, memory use, errors and serial monitor, and fixes build errors with AI (builds again after each fix, up to 3
   times; it never uploads by itself). Needs PlatformIO or Arduino CLI installed. Building runs the project's own build scripts.
+- **Background:** an icon next to the clock (Windows, Linux) opens, hides or quits FlowState; turn on "Keep running" there or in Settings and
+  closing the window only hides it, so agents and scheduled tasks go on. The icon (and the Windows taskbar button) shows the state: standby, working, needs your answer, building
+  firmware, finished, failed.
 - **Auto-update:** installed builds download new versions from GitHub Releases in the background and offer "Restart to update".
 - **Project folders:** new projects get `data/` + `outputs/` (`datos/` + `salidas/` in Spanish); code stays in the root.
 - **Safety:** "Always ask" protections stay on even in Auto-accept (sensitive files, deleting, installing, network commands, git remote, outside the project).

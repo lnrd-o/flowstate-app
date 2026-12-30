@@ -29,6 +29,8 @@ export function defaultSettings(locale = 'en') {
     autoInstallUpdates: true,
     // Embedded panel (Arduino / PlatformIO: build, upload, serial monitor). Off: the tab is hidden and nothing of it runs.
     embedded: false,
+    // Closing the window keeps FlowState running with its icon next to the clock (Windows / Linux).
+    keepInBackground: false,
     // DeepSeek usage/models panel (the API key itself is NOT a setting: it lives encrypted via svc/deepseek.js)
     deepseekEnabled: false,
     // Per-source switches (claude / agy / opencode / deepseek). deepseekEnabled is kept in sync with agentsEnabled.deepseek.
@@ -72,6 +74,7 @@ const TYPES = {
   autoUpdate: (v) => typeof v === 'boolean',
   autoInstallUpdates: (v) => typeof v === 'boolean',
   embedded: (v) => typeof v === 'boolean',
+  keepInBackground: (v) => typeof v === 'boolean',
   deepseekEnabled: (v) => typeof v === 'boolean',
   agentsEnabled: (v) => isAgentsEnabled(v),
 };

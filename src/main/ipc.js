@@ -98,7 +98,7 @@ export function registerIpc({ ipcMain, getWindow, dialog, settings, projects, ag
       if (typeof title !== 'string' || !title.trim() || title.length > 200) throw new TypeError('project name required (max 200 characters)');
       return svc('imports').newProjectDir(title);
     },
-    [CH.appInfo]: () => svc('boot').info(),
+    [CH.appInfo]: () => ({ ...svc('boot').info(), status: services?.tray?.status?.() ?? null }), // status = the icon next to the clock (svc/status-icons.js)
     [CH.appReady]: () => svc('boot').ready(),
     [CH.appFlushed]: () => svc('boot').flushed(),
   });

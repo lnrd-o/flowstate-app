@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, ipcMain, dialog, shell, session, safeStorage, screen, net, Notification, globalShortcut } from 'electron';
+import { app, BrowserWindow, Menu, ipcMain, dialog, shell, session, safeStorage, screen, net, Notification, globalShortcut, Tray, nativeImage } from 'electron';
 import { createServices, fanoutAgentEvent, disposeServices } from './services.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,13 +29,12 @@ import { CH } from '../shared/ipc.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 let win = null;
 let winCtl = null;
+const showWindow = () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } }; // also when it is hidden in the background
 
 if (!app.requestSingleInstanceLock()) {
-  app.quit();
+  app.exit(0); // already open (its window is brought to the front): leave at once, nothing was started here
 } else {
-  app.on('second-instance', () => {
-    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
-  });
+  app.on('second-instance', () => showWindow());
 
   app.whenReady().then(async () => {
     const dir = app.getPath('userData');
@@ -109,7 +108,7 @@ if (!app.requestSingleInstanceLock()) {
     ipc = registerIpc({
       ipcMain, dialog, settings, projects, agents, git, health: poller,
       prompts, files, dashboards, prereq, auth, remote, history, methodologies, recorder, runner,
-      login, windowCtl, getWindow: () => win, onSettings: (s) => { applyLogin(s); if (!s.embedded) services.embedded?.stopAll(); }, services,
+      login, windowCtl, getWindow: () => win, onSettings: (s) => { applyLogin(s); if (!s.embedded) services.embedded?.stopAll(); services.tray?.refresh(); }, services,
     });
 
     session.defaultSession.webRequest.onHeadersReceived((details, cb) => {
@@ -124,7 +123,7 @@ if (!app.requestSingleInstanceLock()) {
         app, dir, settings, projects, agents, history, git, health, poller, files, dashboards, remote, runner, login,
         methodologies, prereq, prompts, getProject, getWindow: () => win, services,
         push: (ch, payload) => ipc.push(ch, payload),
-        electron: { app, BrowserWindow, Menu, dialog, shell, safeStorage, screen, net, session, Notification, globalShortcut },
+        electron: { app, BrowserWindow, Menu, dialog, shell, safeStorage, screen, net, session, Notification, globalShortcut, Tray, nativeImage },
       });
     } catch (e) { console.error('[services] startup failed:', e?.message ?? e); }
 
@@ -163,9 +162,9 @@ if (!app.requestSingleInstanceLock()) {
       w.webContents.on('will-navigate', (e, url) => {
         if (!isInternalUrl(url)) { e.preventDefault(); openExternal(url); }
       });
-      // Closing the window quits on win/linux: give the renderer a chance to persist UI state first (macOS keeps the app running).
+      // Closing the window hides it when "keep running" is on (svc/tray.js); otherwise it quits on win/linux: give the renderer a chance to persist UI state first (macOS keeps the app running).
       w.on('close', (e) => {
-        if (process.platform !== 'darwin' && !quitFlow.done) { e.preventDefault(); quitFlow.run(); }
+        if (process.platform !== 'darwin' && !quitFlow.done) { e.preventDefault(); if (!services.tray?.onClose()) quitFlow.run(); }
       });
       w.on('closed', () => { if (win === w) { win = null; winCtl = null; } });
       w.loadFile(path.join(here, '..', 'renderer', 'index.html'));

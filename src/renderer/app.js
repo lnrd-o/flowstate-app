@@ -909,6 +909,7 @@ async function boot() {
   try { quick = installQuickAsk({ store, actions }); } catch { /* optional */ }
   try { installUpdateBanner({ api }); } catch { /* optional */ }
   if (api.onWorkflow) api.onWorkflow((ev) => {
+    if (ev && ev.kind === 'settings' && ev.settings) { store.set({ settings: ev.settings }); return; }
     if (ev && ev.kind === 'open-project' && ev.projectId) actions.selectProject(ev.projectId);
     else if (ev && ev.kind === 'quick-ask' && quick) quick.open();
   });

@@ -180,6 +180,7 @@
     "claudePath": "Claude CLI path",
     "agyPath": "Antigravity CLI path",
     "opencodePath": "OpenCode CLI path",
+    "background": "Keep running next to the clock when I close the window",
     "autoLaunch": "Launch FlowState at login",
     "restartWalkthrough": "Run the setup walkthrough again",
     "saved": "Settings saved",

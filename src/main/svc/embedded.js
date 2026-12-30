@@ -97,6 +97,7 @@ export function create({ projects, settings, push = () => {}, run = streamProces
   const monitors = new Map(); // projectId -> { pty, port, baud, buf, targetId }
   const compilers = new Map(); // target key -> {path, version}
   let versions = null;
+  let last = null; // how the latest build ended (status icon)
 
   const childEnv = () => ({ ...(spawnEnv(platform) ?? env), PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1', NO_COLOR: '1', PLATFORMIO_NO_ANSI: 'true' });
   const enabled = () => settings.get().embedded === true;
@@ -213,7 +214,7 @@ export function create({ projects, settings, push = () => {}, run = streamProces
         },
       }).then(async (r) => {
         clearTimeout(timer); flush();
-        b.running = false; b.child = null; b.ok = r.code === 0 && !b.stopped; b.ms = now() - b.startedAt;
+        b.running = false; b.child = null; b.ok = r.code === 0 && !b.stopped; b.ms = now() - b.startedAt; last = { ok: b.ok, stopped: !!b.stopped };
         if (r.error) b.log.push(r.error);
         b.reader.finish(b.ok);
         emit(id, { kind: 'done', build: view(b) });
@@ -222,6 +223,8 @@ export function create({ projects, settings, push = () => {}, run = streamProces
       }).catch(() => { /* the panel already shows the end of the build */ });
       return { ok: true };
     },
+    isBusy: () => [...builds.values()].some((b) => b.running),
+    lastResult: () => last,
     stop(id) {
       const b = builds.get(id);
       if (b?.running) { b.stopped = true; if (b.child) kill(b.child); }

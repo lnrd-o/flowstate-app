@@ -51,7 +51,7 @@ export async function launch({ profile, port: wantedPort, extraArgs = [], waitFo
 
   if (waitForIndex) {
     let t = null;
-    for (let i = 0; i < 160 && !t; i++) {
+    for (let i = 0; i < 160 && !t && exitedCode === null; i++) {
       try {
         const all = await targets(port);
         if (all.some((x) => x.url.includes('splash.html'))) seen.splash = true;
@@ -59,7 +59,7 @@ export async function launch({ profile, port: wantedPort, extraArgs = [], waitFo
       } catch { /* not up yet */ }
       if (!t) await sleep(250);
     }
-    if (!t) throw new Error('Electron did not expose the index.html target');
+    if (!t) throw new Error('Electron did not expose the index.html target' + (exitedCode === null ? '' : `: it ended by itself with code ${exitedCode}`));
     ws = new WebSocket(t.webSocketDebuggerUrl);
     await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
     ws.onmessage = (m) => {

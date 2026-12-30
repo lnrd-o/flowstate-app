@@ -49,6 +49,7 @@ try {
   await app.ev(`document.getElementById('emb-build').click(); return 1`);
   await app.waitFor(`!!document.getElementById('emb-stop')`, 10000);
   await sleep(6000);
+  check('the icon next to the clock shows the firmware build', (await app.call('window.flowstate.app.info()')).status === 'building');
   await shot('emb-building');
   await app.waitFor(`!!document.getElementById('emb-fix')`, 240000);
   let tx = await text();

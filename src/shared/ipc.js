@@ -149,7 +149,7 @@ export const CH = Object.freeze({
   updateCheck: 'update:check',                 // () -> same
   updateCancel: 'update:cancel',               // () -> boolean   stop the automatic install of the downloaded update (status goes back to 'ready')
   updateInstall: 'update:install',             // () -> boolean   quit and install a downloaded update
-  evWorkflow: 'ev:workflow',                   // {kind:'open-project', projectId} | {kind:'quick-ask'}
+  evWorkflow: 'ev:workflow',                   // {kind:'open-project', projectId} | {kind:'quick-ask'} | {kind:'settings', settings} (changed from the tray menu)
   evSchedule: 'ev:schedule',                   // {tasks}
   evUpdate: 'ev:update',                       // update status (see updateStatus)
   termStart: 'term:start',                     // (projectId, {cols, rows}) -> {ok, shell, buffer, alive} | {ok:false, error}   interactive shell in the project folder (svc/term.js)

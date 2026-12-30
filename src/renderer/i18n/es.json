@@ -180,6 +180,7 @@
     "claudePath": "Ruta de la CLI de Claude",
     "agyPath": "Ruta de la CLI de Antigravity",
     "opencodePath": "Ruta de la CLI de OpenCode",
+    "background": "Seguir en segundo plano, junto al reloj, al cerrar la ventana",
     "autoLaunch": "Iniciar FlowState al iniciar sesi\u00f3n",
     "restartWalkthrough": "Repetir la gu\u00eda de configuraci\u00f3n",
     "saved": "Ajustes guardados",

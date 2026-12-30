@@ -8,7 +8,7 @@ import { CH } from '../../shared/ipc.js';
 
 const CHECK_EVERY = 6 * 3600 * 1000;
 
-export async function create({ electron, push = () => {}, settings, agents, runner, updaterImpl = null, idleMs = 20000, countdownMs = 15000, firstCheckMs = 20000 }) {
+export async function create({ electron, push = () => {}, settings, agents, runner, services, updaterImpl = null, idleMs = 20000, countdownMs = 15000, firstCheckMs = 20000 }) {
   const app = electron?.app;
   let state = { status: 'idle', version: null, error: null, supported: false };
   const set = (patch) => { state = { ...state, ...patch }; push(CH.evUpdate, { ...state }); };
@@ -37,7 +37,7 @@ export async function create({ electron, push = () => {}, settings, agents, runn
   let idleTimer = null;
   let countdownTimer = null;
   let declined = null; // version whose automatic install the user cancelled
-  const isIdle = () => !(agents?.listRunning?.() ?? []).length && !(runner?.listActive?.() ?? []).length;
+  const isIdle = () => !(agents?.listRunning?.() ?? []).length && !(runner?.listActive?.() ?? []).length && !services?.embedded?.isBusy?.();
   const autoOn = () => settings?.get?.().autoInstallUpdates !== false;
   const stopTimers = () => { clearInterval(idleTimer); clearTimeout(countdownTimer); idleTimer = null; countdownTimer = null; };
 

@@ -164,6 +164,9 @@ export function openSettingsDialog({ store, actions, onWalkthrough }) {
     autoInst.addEventListener('change', () => actions.updateSettings({ autoInstallUpdates: autoInst.checked }));
     const auto = h('input', { type: 'checkbox', id: 'set-autolaunch', checked: !!s.autoLaunch });
     auto.addEventListener('change', () => actions.updateSettings({ autoLaunch: auto.checked }));
+    const bg = h('input', { type: 'checkbox', id: 'set-background', checked: s.keepInBackground === true });
+    bg.addEventListener('change', () => actions.updateSettings({ keepInBackground: bg.checked }));
+    const isMac = (store.get().win && store.get().win.platform) === 'darwin'; // macOS already keeps the app open
     const redo = h('button', { class: 'btn', type: 'button', text: t('settings.restartWalkthrough') });
     redo.addEventListener('click', () => { dlg.close('walkthrough'); onWalkthrough(); });
 
@@ -208,7 +211,7 @@ export function openSettingsDialog({ store, actions, onWalkthrough }) {
         deepseekSection());
     };
 
-    body.replaceChildren(
+    body.replaceChildren(...[
       h('div', { class: 'settings-grid' },
         field(t('settings.language'), lang),
         field(t('settings.theme'), theme)),
@@ -220,11 +223,12 @@ export function openSettingsDialog({ store, actions, onWalkthrough }) {
       field(t('settings.claudePath'), pathInput('set-claude-path', 'claudePath'), t('settings.pathHint')),
       field(t('settings.agyPath'), pathInput('set-agy-path', 'agyPath'), t('settings.pathHint')),
       field(t('settings.opencodePath'), pathInput('set-opencode-path', 'opencodePath'), t('settings.pathHint')),
+      isMac ? null : h('label', { class: 'toggle', for: 'set-background' }, bg, h('span', { class: 'toggle__track' }), h('span', { text: t('settings.background') })),
       h('label', { class: 'toggle', for: 'set-autolaunch' }, auto, h('span', { class: 'toggle__track' }), h('span', { text: t('settings.autoLaunch') })),
       h('label', { class: 'toggle', for: 'set-notifications' }, notif, h('span', { class: 'toggle__track' }), h('span', { text: t('work.settings.notifications') })),
       h('label', { class: 'toggle', for: 'set-autoupdate' }, upd, h('span', { class: 'toggle__track' }), h('span', { text: t('work.settings.autoUpdate') })),
       h('label', { class: 'toggle', for: 'set-autoinstall' }, autoInst, h('span', { class: 'toggle__track' }), h('span', { text: t('work.settings.autoInstall') })),
-      h('div', null, redo));
+      h('div', null, redo)].filter(Boolean));
 
     if (activeId) { const el = dlg.el.querySelector('#' + activeId); if (el) el.focus(); }
   }
@@ -235,10 +239,12 @@ export function openSettingsDialog({ store, actions, onWalkthrough }) {
   let lastDs = store.get().deepseek;
   let lastEnabled = store.get().settings.agentsEnabled;
   let lastHealth = store.get().health;
+  let lastBg = store.get().settings.keepInBackground;
   const unsubStore = store.subscribe((st) => {
     if (st.signedIn !== lastSigned) { lastSigned = st.signedIn; render(); }
     else if (st.deepseek !== lastDs) { lastDs = st.deepseek; render(); }
     else if (st.settings.agentsEnabled !== lastEnabled) { lastEnabled = st.settings.agentsEnabled; render(); }
+    else if (st.settings.keepInBackground !== lastBg) { lastBg = st.settings.keepInBackground; render(); } // changed from the tray menu
     else if (st.health !== lastHealth) { lastHealth = st.health; render(); } // e.g. OpenCode found after the first check
   });
   unsub = () => { unsubLang(); unsubStore(); };
